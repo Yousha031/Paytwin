@@ -1,0 +1,112 @@
+import React, { useMemo, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import './styles.css';
+
+const Icon = ({ children }) => <span className="icon" aria-hidden="true">{children}</span>;
+const ShieldCheck = () => <Icon>✓</Icon>;
+const ArrowRight = () => <Icon>→</Icon>;
+const Check = () => <Icon>✓</Icon>;
+const X = () => <Icon>×</Icon>;
+const Send = () => <Icon>↗</Icon>;
+const Clock3 = () => <Icon>◷</Icon>;
+const FileCheck2 = () => <Icon>✓</Icon>;
+const Building2 = () => <Icon>▦</Icon>;
+const UserRound = () => <Icon>◉</Icon>;
+const RotateCcw = () => <Icon>↻</Icon>;
+const Info = () => <Icon>i</Icon>;
+
+const initialV1 = { version: 'V01', beneficiary: 'Bengal Looms Export Ltd. · Sample', bank: 'Demo Commercial Bank A', branch: 'Dhaka Corporate Branch', account: 'Fictional account •••• 4821', swift: 'DEMOBDD1', currency: 'USD' };
+const proposedV2 = { ...initialV1, version: 'V02', bank: 'Demo Commercial Bank B', branch: 'Chattogram Corporate Branch', swift: 'DEMOBDD2' };
+const roles = [
+  { id: 'requester', label: 'Exporter requester', icon: <Building2 /> },
+  { id: 'approver', label: 'Separate approver', icon: <ShieldCheck /> },
+  { id: 'buyer', label: 'Overseas buyer', icon: <UserRound /> },
+];
+
+function now() { return new Intl.DateTimeFormat('en-BD', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date()); }
+
+function App() {
+  const [role, setRole] = useState('requester');
+  const [request, setRequest] = useState(null);
+  const [notice, setNotice] = useState('');
+  const [audit, setAudit] = useState([{ actor: 'System', action: 'Approved instruction created', detail: 'PAY-001 / V01 is active', time: '2 Dec 2026, 9:10 AM' }]);
+  const activeVersion = request?.status === 'approved' ? proposedV2 : initialV1;
+  const statusLabel = request?.status === 'approved' ? 'V02 approved & active' : request?.status === 'pending' ? 'V01 active · V02 pending' : 'V01 approved & active';
+  const changed = useMemo(() => new Set(Object.keys(proposedV2).filter((key) => proposedV2[key] !== initialV1[key])), []);
+  const addAudit = (actor, action, detail) => setAudit((items) => [{ actor, action, detail, time: now() }, ...items]);
+  const submitChange = () => { setRequest({ status: 'pending', submittedAt: now(), requester: 'Rafi · Export operations' }); setNotice('V02 submitted. Switch to Separate approver to review it.'); addAudit('Requester · Rafi', 'Proposed change submitted', 'PAY-001 / V02 requires separate approval'); };
+  const decide = (status) => {
+    if (role !== 'approver' || request?.status !== 'pending') return;
+    setRequest((current) => ({ ...current, status, decidedAt: now(), approver: 'Nadia · Finance reviewer' }));
+    setNotice(status === 'approved' ? 'V02 is now active. V01 is superseded.' : 'V02 was rejected. V01 remains active.');
+    addAudit('Approver · Nadia', status === 'approved' ? 'Change approved' : 'Change rejected', status === 'approved' ? 'V02 activated; V01 superseded' : 'V02 rejected; V01 remains active');
+  };
+  const recordVerification = (transactionRef, transactionVersion, result) => addAudit('Buyer · Demo user', 'Transaction version checked', `${transactionRef}: ${transactionVersion} — ${result}`);
+  const reset = () => { setRole('requester'); setRequest(null); setNotice('Demo reset to the original V01 state.'); setAudit([{ actor: 'System', action: 'Approved instruction created', detail: 'PAY-001 / V01 is active', time: '2 Dec 2026, 9:10 AM' }]); };
+
+  return <div className="app-shell">
+    <header className="topbar"><div className="brand"><div className="brand-mark"><ShieldCheck /></div><div><strong>PAYTWIN</strong><span>Payment instruction verification</span></div></div><div className="demo-pill"><span className="live-dot" /> Frontend demo only</div></header>
+    <main className="container">
+      <section className="hero"><div><p className="eyebrow">PAYMENT INSTRUCTION CONTROL</p><h1>Verify the version before you pay.</h1><p className="hero-copy">A shared approval record for Bangladeshi exporters and overseas buyers.</p></div><div className="hero-card"><div className="hero-card-icon"><FileCheck2 /></div><div><span>Current instruction</span><strong>PAY-001 / {activeVersion.version}</strong><small>Approved record · sample data</small></div></div></section>
+      {notice && <div className="notice" role="status"><Info /><span>{notice}</span><button onClick={() => setNotice('')} aria-label="Dismiss">×</button></div>}
+      <section className="role-switcher" aria-label="Choose demo role"><div><p className="eyebrow">DEMO AS</p><strong>Choose a separate user role</strong></div><div className="role-buttons">{roles.map((item) => <button key={item.id} className={role === item.id ? 'active' : ''} onClick={() => setRole(item.id)}>{item.icon}<span>{item.label}</span></button>)}</div></section>
+      {role === 'buyer' ? <BuyerView activeVersion={activeVersion} request={request} onVerify={recordVerification} /> : <ExporterView role={role} request={request} statusLabel={statusLabel} submitChange={submitChange} decide={decide} changed={changed} />}
+      <section className="audit-section"><div className="section-heading"><div><p className="eyebrow">TRACEABILITY</p><h2>Audit history</h2></div><span className="muted">{audit.length} recorded action{audit.length === 1 ? '' : 's'}</span></div><div className="audit-list">{audit.map((item, index) => <div className="audit-item" key={`${item.time}-${index}`}><div className="audit-icon"><Clock3 /></div><div><strong>{item.action}</strong><p>{item.detail}</p><span>{item.actor} · {item.time}</span></div></div>)}</div></section>
+      <section className="sms-placeholder"><div className="sms-icon"><Send /></div><div><strong>AppLink SMS integration</strong><p>Placeholder only — no SMS has been sent. Connect a real AppLink API after the permitted build phase to enable delivery.</p></div><span className="coming-soon">Not configured</span></section>
+      <footer><span>PAYTWIN prototype · Fictional sample data only</span><button onClick={reset}><RotateCcw /> Reset demo</button></footer>
+    </main>
+  </div>;
+}
+
+function ExporterView({ role, request, statusLabel, submitChange, decide, changed }) {
+  const activeData = request?.status === 'approved' ? proposedV2 : initialV1;
+  const isRequester = role === 'requester';
+  return <>
+    <div className="role-context"><strong>{isRequester ? 'Exporter requester view' : 'Independent approver view'}</strong><span>{isRequester ? 'Can propose changes · Cannot approve own request' : 'Can review and decide · Cannot create the request'}</span></div>
+    <section className="dashboard-grid">
+      <div className="panel current-panel"><div className="panel-top"><div><p className="eyebrow">CURRENT APPROVED INSTRUCTION</p><h2>PAY-001 <span>/ {activeData.version}</span></h2></div><StatusPill label={statusLabel} tone={request?.status === 'pending' ? 'warning' : 'success'} /></div><p className="panel-caption">This is the version an overseas buyer should match against their transaction.</p><Details data={activeData} /></div>
+      <div className="panel action-panel"><p className="eyebrow">{isRequester ? 'REQUESTER WORKFLOW' : 'APPROVER WORKFLOW'}</p><h2>{isRequester ? 'Propose V02' : 'Review V02'}</h2>
+        {isRequester && !request && <><p className="panel-caption">The sample change updates the bank, branch and SWIFT code. A different user must approve it.</p><div className="requester"><UserRound /><div><span>Signed in as requester</span><strong>Rafi · Export operations</strong></div><span className="role-tag">Cannot approve</span></div><button className="primary-btn" onClick={submitChange}>Submit proposed V02 <ArrowRight /></button></>}
+        {isRequester && request?.status === 'pending' && <><div className="pending-box"><Clock3 /><div><strong>Waiting for Nadia’s approval</strong><span>Submitted {request.submittedAt}</span></div></div><div className="permission-note"><ShieldCheck /><span>Approval controls are hidden from the requester. Switch to <strong>Separate approver</strong> above.</span></div></>}
+        {!isRequester && !request && <div className="empty-state"><Clock3 /><strong>No request to review</strong><span>Switch to Exporter requester and submit V02 first.</span></div>}
+        {!isRequester && request?.status === 'pending' && <><p className="panel-caption">Rafi submitted V02. Compare all highlighted fields before making a decision.</p><div className="approver-box"><div className="approver-head"><div><p className="eyebrow">SIGNED IN AS</p><strong>Nadia · Finance reviewer</strong></div><span className="separate-badge"><ShieldCheck /> Separate user</span></div><div className="button-row"><button className="approve-btn" onClick={() => decide('approved')}><Check /> Approve V02</button><button className="reject-btn" onClick={() => decide('rejected')}><X /> Reject V02</button></div></div></>}
+        {request?.status === 'approved' && <ResultBox tone="success" title="V02 is active" text="V01 is superseded. Buyers using V01 must revalidate." />}
+        {request?.status === 'rejected' && <ResultBox tone="reject" title="V02 was rejected" text="V01 remains the only approved version." />}
+      </div>
+    </section>
+    {request && <section className="panel compare-panel"><div className="panel-top"><div><p className="eyebrow">VERSION COMPARISON</p><h2>V01 compared with V02</h2></div><span className="change-count">3 changed fields</span></div><div className="compare-grid"><CompareColumn label={`V01 · ${request.status === 'approved' ? 'Superseded' : 'Current'}`} data={initialV1} changed={changed} /><div className="compare-arrow"><ArrowRight /></div><CompareColumn label={`V02 · ${request.status[0].toUpperCase()}${request.status.slice(1)}`} data={proposedV2} changed={changed} highlight /></div><div className="legend"><span className="legend-swatch" /> Highlighted fields changed in V02</div></section>}
+  </>;
+}
+
+function BuyerView({ activeVersion, request, onVerify }) {
+  const [transactionRef, setTransactionRef] = useState('INV-2026-1048');
+  const [transactionVersion, setTransactionVersion] = useState('V01');
+  const [verification, setVerification] = useState(null);
+  const verify = (event) => {
+    event.preventDefault();
+    const cleanRef = transactionRef.trim();
+    let result;
+    if (!cleanRef) result = { tone: 'danger', title: 'Transaction reference required', text: 'Enter an invoice or transaction reference before checking.' };
+    else if (transactionVersion === 'UNKNOWN') result = { tone: 'danger', title: 'Unable to verify this transaction', text: 'The transaction does not contain a recognized PAYTWIN version. Ask the exporter for a versioned instruction.' };
+    else if (transactionVersion !== activeVersion.version) result = { tone: 'warning', title: 'Revalidation required', text: `This transaction refers to ${transactionVersion}, but the current approved instruction is ${activeVersion.version}. Ask the exporter to reconfirm the current details.` };
+    else if (request?.status === 'pending') result = { tone: 'warning', title: 'Version matches, but a change is pending', text: `${transactionVersion} is still active, but V02 is awaiting approval. Recheck immediately before payment.` };
+    else result = { tone: 'success', title: 'Current version confirmed', text: `${transactionVersion} matches the current approved instruction for PAY-001.` };
+    setVerification(result);
+    if (cleanRef) onVerify(cleanRef, transactionVersion, result.title);
+  };
+  return <section className="buyer-layout">
+    <div className="panel buyer-card"><div className="buyer-header"><div className="verified-icon"><ShieldCheck /></div><div><p className="eyebrow">BUYER VERIFICATION</p><h2>Check a transaction</h2><span className="verified-text">Compare its version with the approved PAYTWIN record</span></div></div>
+      <form className="verification-form" onSubmit={verify}><label>Transaction or invoice reference<input value={transactionRef} onChange={(event) => setTransactionRef(event.target.value)} placeholder="Example: INV-2026-1048" /></label><label>Version shown on the transaction<select value={transactionVersion} onChange={(event) => setTransactionVersion(event.target.value)}><option value="V01">V01</option><option value="V02">V02</option><option value="UNKNOWN">No version shown</option></select></label><button className="primary-btn" type="submit"><ShieldCheck /> Verify transaction version</button></form>
+      {verification ? <div className={`verification-banner ${verification.tone}-banner`} role="status"><div className="banner-dot" /><div><strong>{verification.title}</strong><span>{verification.text}</span></div></div> : <div className="verification-prompt"><Info /><span>Enter the version printed on the payment request, then verify it.</span></div>}
+      <div className="current-record"><div><span>Current approved record</span><strong>PAY-001 / {activeVersion.version}</strong></div><StatusPill label="Approved & active" tone="success" /></div><Details data={activeVersion} />
+    </div>
+    <div className="panel how-card"><p className="eyebrow">BUYER DECISION GUIDE</p><h2>How to read the result</h2><div className="decision-item success-mini"><Check /><div><strong>Current version confirmed</strong><p>The transaction and active record match.</p></div></div><div className="decision-item warning-mini"><Clock3 /><div><strong>Revalidation required</strong><p>The transaction uses an older or pending version.</p></div></div><div className="decision-item danger-mini"><X /><div><strong>Unable to verify</strong><p>No recognized version appears on the transaction.</p></div></div><p className="disclaimer"><Info /> Demo only: PAYTWIN does not block payments, verify bank ownership or claim that a transaction is fraud-free.</p></div>
+  </section>;
+}
+
+function StatusPill({ label, tone }) { return <span className={`status-pill ${tone}`}><span /> {label}</span>; }
+function ResultBox({ tone, title, text }) { return <div className={`result-box ${tone}-box`}>{tone === 'success' ? <Check /> : <X />}<div><strong>{title}</strong><span>{text}</span></div></div>; }
+function Details({ data }) { return <div className="details">{[['beneficiary', 'Beneficiary'], ['bank', 'Bank'], ['branch', 'Branch'], ['account', 'Account'], ['swift', 'SWIFT / BIC'], ['currency', 'Currency']].map(([key, label]) => <div className="detail-row" key={key}><span>{label}</span><strong>{data[key]}</strong></div>)}</div>; }
+function CompareColumn({ label, data, changed, highlight }) { return <div className={`compare-col ${highlight ? 'proposed' : ''}`}><div className="compare-label">{label}</div>{[['beneficiary', 'Beneficiary'], ['bank', 'Bank'], ['branch', 'Branch'], ['account', 'Account'], ['swift', 'SWIFT / BIC'], ['currency', 'Currency']].map(([key, fieldLabel]) => <div className={`compare-row ${highlight && changed.has(key) ? 'changed' : ''}`} key={key}><span>{fieldLabel}</span><strong>{data[key]}</strong></div>)}</div>; }
+
+createRoot(document.getElementById('root')).render(<App />);
