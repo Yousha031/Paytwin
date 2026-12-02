@@ -25,7 +25,33 @@ const roles = [
 
 function now() { return new Intl.DateTimeFormat('en-BD', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date()); }
 
+function Welcome({ onEnter }) {
+  return <main className="welcome-page">
+    <div className="welcome-orb orb-one" /><div className="welcome-orb orb-two" /><div className="welcome-grid" />
+    <header className="welcome-nav"><div className="welcome-brand"><div className="brand-mark"><ShieldCheck /></div><div><strong>PAYTWIN</strong><span>Instruction integrity layer</span></div></div><span className="round-badge">AetherMind 2026 · Round 1</span></header>
+    <section className="welcome-hero">
+      <div className="welcome-copy">
+        <div className="welcome-kicker"><span /> BUILT FOR BANGLADESH'S EXPORT ECONOMY</div>
+        <h1>One approved version.<br/><em>Zero payment confusion.</em></h1>
+        <p>PAYTWIN gives exporters and overseas buyers a shared record of which payment instruction is current—before money moves.</p>
+        <div className="welcome-actions"><button className="launch-btn" onClick={onEnter}><ShieldCheck /> Launch interactive demo</button><div className="trust-note"><span>✓</span><p><strong>Frontend-only prototype</strong><small>Fictional sample data · No payment processing</small></p></div></div>
+        <div className="welcome-features"><div><strong>01</strong><span>Versioned instructions</span></div><div><strong>02</strong><span>Separate approval</span></div><div><strong>03</strong><span>Buyer verification</span></div></div>
+      </div>
+      <div className="visual-stage" aria-label="PAYTWIN approval workflow illustration">
+        <div className="stage-glow" />
+        <div className="float-chip chip-approved"><Check /><span>Approved</span></div>
+        <div className="float-chip chip-audit"><Clock3 /><span>Audit recorded</span></div>
+        <div className="instruction-card card-back"><div className="card-top"><span>PAYMENT INSTRUCTION</span><b>V01</b></div><div className="fake-line wide"/><div className="fake-line"/><div className="fake-line short"/><div className="card-footer"><span>Superseded</span><small>PAY-001</small></div></div>
+        <div className="instruction-card card-front"><div className="card-shine"/><div className="card-top"><span>CURRENT INSTRUCTION</span><b>V02</b></div><div className="bank-mark"><ShieldCheck /></div><h3>Bengal Looms Export</h3><p>Demo Commercial Bank B</p><div className="account-line"><span>SWIFT</span><strong>DEMOBDD2</strong></div><div className="account-line"><span>Currency</span><strong>USD</strong></div><div className="card-footer active"><span><i/> Approved & active</span><small>PAY-001</small></div></div>
+        <div className="version-beam"><span>V01</span><i/><i/><i/><span>V02</span></div>
+      </div>
+    </section>
+    <footer className="welcome-footer"><span>Human approval remains mandatory</span><span>PAYTWIN does not verify bank ownership or block payments</span></footer>
+  </main>;
+}
+
 function App() {
+  const [entered, setEntered] = useState(false);
   const [role, setRole] = useState('requester');
   const [request, setRequest] = useState(null);
   const [notice, setNotice] = useState('');
@@ -44,6 +70,13 @@ function App() {
   const recordVerification = (transactionRef, transactionVersion, result) => addAudit('Buyer · Demo user', 'Transaction version checked', `${transactionRef}: ${transactionVersion} — ${result}`);
   const reset = () => { setRole('requester'); setRequest(null); setNotice('Demo reset to the original V01 state.'); setAudit([{ actor: 'System', action: 'Approved instruction created', detail: 'PAY-001 / V01 is active', time: '2 Dec 2026, 9:10 AM' }]); };
 
+  const openScreen = (showDashboard) => {
+    setEntered(showDashboard);
+    window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  };
+
+  if (!entered) return <Welcome onEnter={() => openScreen(true)} />;
+
   return <div className="app-shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark"><ShieldCheck /></div><div><strong>PAYTWIN</strong><span>Secure instruction control</span></div></div>
@@ -51,6 +84,7 @@ function App() {
       <nav className="sidebar-nav" aria-label="Choose demo role">{roles.map((item) => <button key={item.id} aria-label={item.label} className={role === item.id ? 'active' : ''} onClick={() => setRole(item.id)}>{item.icon}<span>{item.label}</span>{role === item.id && <small>Active</small>}</button>)}</nav>
       <div className="sidebar-spacer" />
       <div className="demo-card"><span className="live-dot" /><div><strong>Frontend demo</strong><p>Sample data only</p></div></div>
+      <button className="welcome-link" onClick={() => openScreen(false)}>Welcome page</button>
       <button className="reset-btn" onClick={reset}><RotateCcw /> Reset demo</button>
     </aside>
     <div className="workspace">
