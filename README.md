@@ -2,6 +2,9 @@
 
 PAYTWIN is a frontend-only Round 1 prototype for AetherMind 2026. It demonstrates how Bangladeshi exporters and their overseas buyers could verify payment-instruction changes before payment.
 
+- **AetherMind category:** Industry and Enterprise Automation
+- **Primary SDG alignment:** UN SDG Target 9.3
+
 ## Problem
 
 Payment instructions can change after an invoice is issued. When changes are shared through fragmented communication channels, an overseas buyer may not know which version is currently approved.
@@ -59,11 +62,19 @@ This repository currently contains only a static frontend prototype and document
 
 ## Future build-phase direction
 
-After the competition's permitted build phase begins, the proposed architecture may add role-based authentication, persistent version records, an audit database and human-reviewed AI-assisted document field extraction. AI would assist with structuring proposed changes; it would not approve changes, verify ownership or make fraud claims.
+After the competition's permitted build phase begins, the proposed architecture may add role-based authentication, persistent version records, an audit database and human-reviewed AI-assisted document field extraction. OCR/document intelligence would extract candidate bank, branch, account, SWIFT/BIC and currency fields from authorized documents. Deterministic logic would compare those fields with the active version, while low-confidence values and changes remain subject to requester confirmation and separate human approval. AI would not approve changes, verify ownership, declare authenticity or make fraud claims.
 
 ## SDG alignment
 
-PAYTWIN is proposed under SDG Target 9.3: supporting small enterprises' access to financial services and integration into value chains and markets. Proposed pilot measures include the percentage of payment instructions checked before payment, obsolete-version references identified and median change-approval time.
+PAYTWIN is proposed under SDG Target 9.3. It supports small exporters' participation in international value chains by improving the consistency, traceability and buyer visibility of payment-instruction verification.
+
+Primary pilot indicators are:
+
+- the percentage of instruction changes decided by someone other than the requester;
+- the percentage of in-scope buyer transactions checked against the active version; and
+- the number and percentage of checks that identify a superseded or unrecognized version.
+
+PAYTWIN does not claim that the prototype has reduced fraud or increased export revenue.
 
 ## Market research and business model
 
@@ -71,6 +82,7 @@ The repository includes an evidence-based Round 1 research pack:
 
 - [Market research and business model](docs/market-research-and-business-model.md) — Bangladesh-specific problem evidence, target customers, alternatives, pricing hypotheses, bottom-up market sizing, unit economics and validation assumptions.
 - [Customer discovery kit](docs/customer-discovery-kit.md) — ethical interview outreach, role-specific questions, an evidence table and safe pitch wording.
+- [Round 1 positioning](docs/round-1-positioning.md) — category rationale, planned AI architecture, evaluation boundaries, SDG causality, pilot indicators and competition-safe claims.
 
 The commercial figures in these documents are labelled hypotheses. PAYTWIN does not claim completed customer validation until genuine interviews and pilot commitments are recorded.
 
@@ -81,4 +93,3 @@ OpenAI Codex assisted with prototype code, interface copy and repository documen
 ## License
 
 This project is available under the MIT License. See [LICENSE](LICENSE).
-
