@@ -45,16 +45,26 @@ function App() {
   const reset = () => { setRole('requester'); setRequest(null); setNotice('Demo reset to the original V01 state.'); setAudit([{ actor: 'System', action: 'Approved instruction created', detail: 'PAY-001 / V01 is active', time: '2 Dec 2026, 9:10 AM' }]); };
 
   return <div className="app-shell">
-    <header className="topbar"><div className="brand"><div className="brand-mark"><ShieldCheck /></div><div><strong>PAYTWIN</strong><span>Payment instruction verification</span></div></div><div className="demo-pill"><span className="live-dot" /> Frontend demo only</div></header>
-    <main className="container">
-      <section className="hero"><div><p className="eyebrow">PAYMENT INSTRUCTION CONTROL</p><h1>Verify the version before you pay.</h1><p className="hero-copy">A shared approval record for Bangladeshi exporters and overseas buyers.</p></div><div className="hero-card"><div className="hero-card-icon"><FileCheck2 /></div><div><span>Current instruction</span><strong>PAY-001 / {activeVersion.version}</strong><small>Approved record · sample data</small></div></div></section>
-      {notice && <div className="notice" role="status"><Info /><span>{notice}</span><button onClick={() => setNotice('')} aria-label="Dismiss">×</button></div>}
-      <section className="role-switcher" aria-label="Choose demo role"><div><p className="eyebrow">DEMO AS</p><strong>Choose a separate user role</strong></div><div className="role-buttons">{roles.map((item) => <button key={item.id} className={role === item.id ? 'active' : ''} onClick={() => setRole(item.id)}>{item.icon}<span>{item.label}</span></button>)}</div></section>
-      {role === 'buyer' ? <BuyerView activeVersion={activeVersion} request={request} onVerify={recordVerification} /> : <ExporterView role={role} request={request} statusLabel={statusLabel} submitChange={submitChange} decide={decide} changed={changed} />}
-      <section className="audit-section"><div className="section-heading"><div><p className="eyebrow">TRACEABILITY</p><h2>Audit history</h2></div><span className="muted">{audit.length} recorded action{audit.length === 1 ? '' : 's'}</span></div><div className="audit-list">{audit.map((item, index) => <div className="audit-item" key={`${item.time}-${index}`}><div className="audit-icon"><Clock3 /></div><div><strong>{item.action}</strong><p>{item.detail}</p><span>{item.actor} · {item.time}</span></div></div>)}</div></section>
-      <section className="sms-placeholder"><div className="sms-icon"><Send /></div><div><strong>AppLink SMS integration</strong><p>Placeholder only — no SMS has been sent. Connect a real AppLink API after the permitted build phase to enable delivery.</p></div><span className="coming-soon">Not configured</span></section>
-      <footer><span>PAYTWIN prototype · Fictional sample data only</span><button onClick={reset}><RotateCcw /> Reset demo</button></footer>
-    </main>
+    <aside className="sidebar">
+      <div className="brand"><div className="brand-mark"><ShieldCheck /></div><div><strong>PAYTWIN</strong><span>Secure instruction control</span></div></div>
+      <div className="sidebar-label">WORKSPACES</div>
+      <nav className="sidebar-nav" aria-label="Choose demo role">{roles.map((item) => <button key={item.id} aria-label={item.label} className={role === item.id ? 'active' : ''} onClick={() => setRole(item.id)}>{item.icon}<span>{item.label}</span>{role === item.id && <small>Active</small>}</button>)}</nav>
+      <div className="sidebar-spacer" />
+      <div className="demo-card"><span className="live-dot" /><div><strong>Frontend demo</strong><p>Sample data only</p></div></div>
+      <button className="reset-btn" onClick={reset}><RotateCcw /> Reset demo</button>
+    </aside>
+    <div className="workspace">
+      <header className="workspace-header"><div><p>PAYMENT CONTROL / <strong>{role === 'buyer' ? 'BUYER VERIFICATION' : role === 'approver' ? 'APPROVALS' : 'INSTRUCTIONS'}</strong></p></div><div className="user-chip"><span>{role === 'requester' ? 'R' : role === 'approver' ? 'N' : 'B'}</span><div><strong>{role === 'requester' ? 'Rafi' : role === 'approver' ? 'Nadia' : 'Buyer demo'}</strong><small>{roles.find((item) => item.id === role)?.label}</small></div></div></header>
+      <main className="container">
+        <section className="hero"><div><p className="eyebrow">PAYMENT INSTRUCTION CONTROL</p><h1>{role === 'buyer' ? 'Verify before you pay.' : role === 'approver' ? 'Review pending changes.' : 'Payment instructions.'}</h1><p className="hero-copy">A shared approval record for Bangladeshi exporters and overseas buyers.</p></div><div className="hero-actions"><span className="demo-pill"><span className="live-dot" /> Live demo</span></div></section>
+        <section className="metrics"><div className="metric-card"><span>Current version</span><strong>{activeVersion.version}</strong><small>PAY-001</small></div><div className="metric-card"><span>Record status</span><strong className="success-text">Approved</strong><small>Current instruction</small></div><div className="metric-card"><span>Pending changes</span><strong>{request?.status === 'pending' ? '1' : '0'}</strong><small>{request?.status === 'pending' ? 'V02 awaiting review' : 'Nothing to review'}</small></div><div className="metric-card"><span>Audit actions</span><strong>{audit.length}</strong><small>Recorded in this demo</small></div></section>
+        {notice && <div className="notice" role="status"><Info /><span>{notice}</span><button onClick={() => setNotice('')} aria-label="Dismiss">×</button></div>}
+        {role === 'buyer' ? <BuyerView activeVersion={activeVersion} request={request} onVerify={recordVerification} /> : <ExporterView role={role} request={request} statusLabel={statusLabel} submitChange={submitChange} decide={decide} changed={changed} />}
+        <section className="audit-section panel"><div className="section-heading"><div><p className="eyebrow">TRACEABILITY</p><h2>Recent activity</h2></div><span className="muted">{audit.length} recorded action{audit.length === 1 ? '' : 's'}</span></div><div className="audit-list">{audit.map((item, index) => <div className="audit-item" key={`${item.time}-${index}`}><div className="audit-icon"><Clock3 /></div><div><strong>{item.action}</strong><p>{item.detail}</p><span>{item.actor} · {item.time}</span></div></div>)}</div></section>
+        <section className="sms-placeholder"><div className="sms-icon"><Send /></div><div><strong>AppLink SMS integration</strong><p>Placeholder only — no SMS has been sent. Connect a real AppLink API after the permitted build phase.</p></div><span className="coming-soon">Not configured</span></section>
+        <footer><span>PAYTWIN prototype · Fictional sample data only</span><span>AetherMind 2026 · Round 1</span></footer>
+      </main>
+    </div>
   </div>;
 }
 
