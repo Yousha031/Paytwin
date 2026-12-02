@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 
@@ -14,6 +14,9 @@ const Building2 = () => <Icon>▦</Icon>;
 const UserRound = () => <Icon>◉</Icon>;
 const RotateCcw = () => <Icon>↻</Icon>;
 const Info = () => <Icon>i</Icon>;
+const Menu = () => <Icon>☰</Icon>;
+const Sun = () => <Icon>☀</Icon>;
+const Moon = () => <Icon>◐</Icon>;
 
 const initialV1 = { version: 'V01', beneficiary: 'Bengal Looms Export Ltd. · Sample', bank: 'Demo Commercial Bank A', branch: 'Dhaka Corporate Branch', account: 'Fictional account •••• 4821', swift: 'DEMOBDD1', currency: 'USD' };
 const proposedV2 = { ...initialV1, version: 'V02', bank: 'Demo Commercial Bank B', branch: 'Chattogram Corporate Branch', swift: 'DEMOBDD2' };
@@ -25,17 +28,27 @@ const roles = [
 
 function now() { return new Intl.DateTimeFormat('en-BD', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date()); }
 
-function Welcome({ onEnter }) {
+function ThemeToggle({ theme, onToggle }) {
+  return <button className="theme-toggle" onClick={onToggle} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}><span>{theme === 'light' ? <Moon /> : <Sun />}</span>{theme === 'light' ? 'Dark' : 'Light'}</button>;
+}
+
+function Welcome({ onEnter, theme, onThemeToggle }) {
+  useEffect(() => {
+    const nodes = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => entry.target.classList.toggle('is-visible', entry.isIntersecting)), { threshold: .18 });
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
   return <main className="welcome-page">
     <div className="welcome-orb orb-one" /><div className="welcome-orb orb-two" /><div className="welcome-grid" />
-    <header className="welcome-nav"><div className="welcome-brand"><div className="brand-mark"><ShieldCheck /></div><div><strong>PAYTWIN</strong><span>Instruction integrity layer</span></div></div><span className="round-badge">AetherMind 2026 · Round 1</span></header>
+    <header className="welcome-nav"><div className="welcome-brand"><div className="brand-mark"><ShieldCheck /></div><div><strong>PAYTWIN</strong><span>Instruction integrity layer</span></div></div><div className="welcome-nav-actions"><span className="round-badge">AetherMind 2026 · Round 1</span><ThemeToggle theme={theme} onToggle={onThemeToggle} /></div></header>
     <section className="welcome-hero">
       <div className="welcome-copy">
         <div className="welcome-kicker"><span /> BUILT FOR BANGLADESH'S EXPORT ECONOMY</div>
         <h1>One approved version.<br/><em>Zero payment confusion.</em></h1>
         <p>PAYTWIN gives exporters and overseas buyers a shared record of which payment instruction is current—before money moves.</p>
         <div className="welcome-actions"><button className="launch-btn" onClick={onEnter}><ShieldCheck /> Launch interactive demo</button><div className="trust-note"><span>✓</span><p><strong>Frontend-only prototype</strong><small>Fictional sample data · No payment processing</small></p></div></div>
-        <div className="welcome-features"><div><strong>01</strong><span>Versioned instructions</span></div><div><strong>02</strong><span>Separate approval</span></div><div><strong>03</strong><span>Buyer verification</span></div></div>
+        <div className="welcome-features"><div><strong>Versioned</strong><span>Instructions</span></div><div><strong>Separated</strong><span>Approval</span></div><div><strong>Verifiable</strong><span>For buyers</span></div></div>
       </div>
       <div className="visual-stage" aria-label="PAYTWIN approval workflow illustration">
         <div className="stage-glow" />
@@ -46,12 +59,18 @@ function Welcome({ onEnter }) {
         <div className="version-beam"><span>V01</span><i/><i/><i/><span>V02</span></div>
       </div>
     </section>
-    <footer className="welcome-footer"><span>Human approval remains mandatory</span><span>PAYTWIN does not verify bank ownership or block payments</span></footer>
+    <section className="story-section reveal"><div className="story-heading"><p className="welcome-kicker">THE PAYMENT-INSTRUCTION GAP</p><h2>A small bank-detail change can create a very large question.</h2><p>Exporters and overseas buyers often exchange payment instructions across email, documents and messages. PAYTWIN gives both sides one version reference to check before acting.</p></div><div className="problem-visual"><div className="message-card old"><span>Email attachment</span><strong>PAY-001 / V01</strong><small>Which copy is current?</small></div><div className="message-card new"><span>PAYTWIN record</span><strong>PAY-001 / V02</strong><small>Approved by a separate user</small></div></div></section>
+    <section className="workflow-section reveal"><div className="section-intro"><p className="welcome-kicker">ONE CONTROLLED JOURNEY</p><h2>From proposed change to buyer confidence.</h2></div><div className="workflow-track"><article><span>Propose</span><h3>Exporter submits V02</h3><p>Changed fields are shown beside the currently approved instruction.</p></article><article><span>Review</span><h3>A separate person decides</h3><p>The requester cannot approve their own change.</p></article><article><span>Verify</span><h3>Buyer checks the version</h3><p>An older transaction version clearly asks for revalidation.</p></article></div></section>
+    <section className="principles-section reveal"><div><p className="welcome-kicker">DESIGNED FOR TRUST, NOT HYPE</p><h2>Clear boundaries make the demo stronger.</h2></div><div className="principle-grid"><div><Check /><strong>Human approval</strong><p>A separate approver remains responsible for the decision.</p></div><div><Clock3 /><strong>Readable history</strong><p>Every demo action is recorded with an actor and time.</p></div><div><Info /><strong>Honest scope</strong><p>No bank ownership claim, payment blocking or AI fraud claim.</p></div></div></section>
+    <section className="final-cta reveal"><div><p className="welcome-kicker">READY TO SEE THE FLOW?</p><h2>Walk through PAYTWIN in under two minutes.</h2></div><button className="launch-btn" onClick={onEnter}><ShieldCheck /> Open the interactive prototype</button></section>
+    <footer className="welcome-footer"><span>Human approval remains mandatory</span><span>Sample data only · No payment processing</span></footer>
   </main>;
 }
 
 function App() {
   const [entered, setEntered] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem('paytwin-theme') || 'light');
   const [role, setRole] = useState('requester');
   const [request, setRequest] = useState(null);
   const [notice, setNotice] = useState('');
@@ -70,25 +89,32 @@ function App() {
   const recordVerification = (transactionRef, transactionVersion, result) => addAudit('Buyer · Demo user', 'Transaction version checked', `${transactionRef}: ${transactionVersion} — ${result}`);
   const reset = () => { setRole('requester'); setRequest(null); setNotice('Demo reset to the original V01 state.'); setAudit([{ actor: 'System', action: 'Approved instruction created', detail: 'PAY-001 / V01 is active', time: '2 Dec 2026, 9:10 AM' }]); };
 
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('paytwin-theme', theme);
+  }, [theme]);
+
   const openScreen = (showDashboard) => {
     setEntered(showDashboard);
     window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" }));
   };
 
-  if (!entered) return <Welcome onEnter={() => openScreen(true)} />;
+  if (!entered) return <Welcome onEnter={() => openScreen(true)} theme={theme} onThemeToggle={() => setTheme((value) => value === 'light' ? 'dark' : 'light')} />;
 
-  return <div className="app-shell">
-    <aside className="sidebar">
+  return <div className="app-shell drawer-layout">
+    {sidebarOpen && <button className="drawer-backdrop" onClick={() => setSidebarOpen(false)} aria-label="Close navigation" />}
+    <aside className={`sidebar drawer ${sidebarOpen ? 'open' : ''}`} aria-hidden={!sidebarOpen}>
+      <button className="drawer-close" onClick={() => setSidebarOpen(false)} aria-label="Close navigation">×</button>
       <div className="brand"><div className="brand-mark"><ShieldCheck /></div><div><strong>PAYTWIN</strong><span>Secure instruction control</span></div></div>
       <div className="sidebar-label">WORKSPACES</div>
-      <nav className="sidebar-nav" aria-label="Choose demo role">{roles.map((item) => <button key={item.id} aria-label={item.label} className={role === item.id ? 'active' : ''} onClick={() => setRole(item.id)}>{item.icon}<span>{item.label}</span>{role === item.id && <small>Active</small>}</button>)}</nav>
+      <nav className="sidebar-nav" aria-label="Choose demo role">{roles.map((item) => <button key={item.id} aria-label={item.label} className={role === item.id ? 'active' : ''} onClick={() => { setRole(item.id); setSidebarOpen(false); }}>{item.icon}<span>{item.label}</span>{role === item.id && <small>Active</small>}</button>)}</nav>
       <div className="sidebar-spacer" />
       <div className="demo-card"><span className="live-dot" /><div><strong>Frontend demo</strong><p>Sample data only</p></div></div>
       <button className="welcome-link" onClick={() => openScreen(false)}>Welcome page</button>
       <button className="reset-btn" onClick={reset}><RotateCcw /> Reset demo</button>
     </aside>
     <div className="workspace">
-      <header className="workspace-header"><div><p>PAYMENT CONTROL / <strong>{role === 'buyer' ? 'BUYER VERIFICATION' : role === 'approver' ? 'APPROVALS' : 'INSTRUCTIONS'}</strong></p></div><div className="user-chip"><span>{role === 'requester' ? 'R' : role === 'approver' ? 'N' : 'B'}</span><div><strong>{role === 'requester' ? 'Rafi' : role === 'approver' ? 'Nadia' : 'Buyer demo'}</strong><small>{roles.find((item) => item.id === role)?.label}</small></div></div></header>
+      <header className="workspace-header"><div className="header-start"><button className="menu-btn" onClick={() => setSidebarOpen(true)} aria-label="Open role menu"><Menu /></button><p>PAYMENT CONTROL / <strong>{role === 'buyer' ? 'BUYER VERIFICATION' : role === 'approver' ? 'APPROVALS' : 'INSTRUCTIONS'}</strong></p></div><div className="header-actions"><ThemeToggle theme={theme} onToggle={() => setTheme((value) => value === 'light' ? 'dark' : 'light')} /><div className="user-chip"><span>{role === 'requester' ? 'R' : role === 'approver' ? 'N' : 'B'}</span><div><strong>{role === 'requester' ? 'Rafi' : role === 'approver' ? 'Nadia' : 'Buyer demo'}</strong><small>{roles.find((item) => item.id === role)?.label}</small></div></div></div></header>
       <main className="container">
         <section className="hero"><div><p className="eyebrow">PAYMENT INSTRUCTION CONTROL</p><h1>{role === 'buyer' ? 'Verify before you pay.' : role === 'approver' ? 'Review pending changes.' : 'Payment instructions.'}</h1><p className="hero-copy">A shared approval record for Bangladeshi exporters and overseas buyers.</p></div><div className="hero-actions"><span className="demo-pill"><span className="live-dot" /> Live demo</span></div></section>
         <section className="metrics"><div className="metric-card"><span>Current version</span><strong>{activeVersion.version}</strong><small>PAY-001</small></div><div className="metric-card"><span>Record status</span><strong className="success-text">Approved</strong><small>Current instruction</small></div><div className="metric-card"><span>Pending changes</span><strong>{request?.status === 'pending' ? '1' : '0'}</strong><small>{request?.status === 'pending' ? 'V02 awaiting review' : 'Nothing to review'}</small></div><div className="metric-card"><span>Audit actions</span><strong>{audit.length}</strong><small>Recorded in this demo</small></div></section>
