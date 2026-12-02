@@ -65,6 +65,15 @@ After the competition's permitted build phase begins, the proposed architecture 
 
 PAYTWIN is proposed under SDG Target 9.3: supporting small enterprises' access to financial services and integration into value chains and markets. Proposed pilot measures include the percentage of payment instructions checked before payment, obsolete-version references identified and median change-approval time.
 
+## Market research and business model
+
+The repository includes an evidence-based Round 1 research pack:
+
+- [Market research and business model](docs/market-research-and-business-model.md) — Bangladesh-specific problem evidence, target customers, alternatives, pricing hypotheses, bottom-up market sizing, unit economics and validation assumptions.
+- [Customer discovery kit](docs/customer-discovery-kit.md) — ethical interview outreach, role-specific questions, an evidence table and safe pitch wording.
+
+The commercial figures in these documents are labelled hypotheses. PAYTWIN does not claim completed customer validation until genuine interviews and pilot commitments are recorded.
+
 ## AI and external-tool disclosure
 
 OpenAI Codex assisted with prototype code, interface copy and repository documentation. The prototype does not contain a functional AI feature. No AI-generated images, audio or video are included in this repository.
