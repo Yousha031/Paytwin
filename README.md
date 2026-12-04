@@ -2,6 +2,8 @@
 
 PAYTWIN is a frontend-only Round 1 prototype for AetherMind 2026. It demonstrates how Bangladeshi exporters and their overseas buyers could verify payment-instruction changes before payment.
 
+**Live prototype:** [https://paytwin.vercel.app](https://paytwin.vercel.app)
+
 - **AetherMind category:** Industry and Enterprise Automation
 - **Primary SDG alignment:** UN SDG Target 9.3
 
