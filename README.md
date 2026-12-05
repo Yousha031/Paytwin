@@ -2,10 +2,16 @@
 
 PAYTWIN is a frontend-only Round 1 prototype for AetherMind 2026. It demonstrates how Bangladeshi exporters and their overseas buyers could verify payment-instruction changes before payment.
 
-**Live prototype:** [https://paytwin.vercel.app](https://paytwin.vercel.app)
-
 - **AetherMind category:** Industry and Enterprise Automation
 - **Primary SDG alignment:** UN SDG Target 9.3
+
+## AetherMind 2026 Round 1 links
+
+- **Live prototype:** [https://paytwin.vercel.app](https://paytwin.vercel.app)
+- **Pitch deck:** [PAYTWIN AetherMind 2026 Round 1 deck](https://drive.google.com/file/d/1YKzpgilbxyfFxqiUUlyRoeSXwRhe7gcm/view)
+- **Public repository:** [https://github.com/Yousha031/Paytwin](https://github.com/Yousha031/Paytwin)
+
+The public video-pitch link will be added after the final video has been uploaded. The official submission form will still contain all four required links separately.
 
 ## Problem
 
@@ -90,7 +96,7 @@ The commercial figures in these documents are labelled hypotheses. PAYTWIN does 
 
 ## AI and external-tool disclosure
 
-OpenAI Codex assisted with prototype code, interface copy and repository documentation. The prototype does not contain a functional AI feature. No AI-generated images, audio or video are included in this repository.
+OpenAI Codex assisted with prototype code, interface copy, repository documentation and submission review. Anthropic Claude assisted with pitch-deck drafting and presentation design. The prototype does not contain a functional AI feature. No AI-generated images, audio or video are included in this repository.
 
 ## License
 
