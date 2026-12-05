@@ -8,10 +8,11 @@ PAYTWIN is a frontend-only Round 1 prototype for AetherMind 2026. It demonstrate
 ## AetherMind 2026 Round 1 links
 
 - **Live prototype:** [https://paytwin.vercel.app](https://paytwin.vercel.app)
+- **Video pitch:** [PAYTWIN - AetherMind 2026 Round 1](https://youtu.be/WM15d_4dk7o)
 - **Pitch deck:** [PAYTWIN AetherMind 2026 Round 1 deck](https://drive.google.com/file/d/1YKzpgilbxyfFxqiUUlyRoeSXwRhe7gcm/view)
 - **Public repository:** [https://github.com/Yousha031/Paytwin](https://github.com/Yousha031/Paytwin)
 
-The public video-pitch link will be added after the final video has been uploaded. The official submission form will still contain all four required links separately.
+The official submission form contains these required links separately.
 
 ## Problem
 
