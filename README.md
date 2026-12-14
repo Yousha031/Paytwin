@@ -101,4 +101,4 @@ OpenAI Codex assisted with prototype code, interface copy, repository documentat
 
 ## License
 
-This project is available under the MIT License. See [LICENSE](LICENSE). 
+This project is available under the MIT License. See [LICENSE](LICENSE). ok
