@@ -34,3 +34,18 @@ npm run build
 ```
 
 Next build target: add a database migration command and connect the health endpoint to database readiness.
+
+## 16 December 2026
+
+- Extended the backend health response with database configuration readiness.
+- Kept the response safe by reporting only `configured` or `not_configured`; connection credentials are never returned.
+- Added automated coverage for configured and unconfigured environments.
+
+Validation completed:
+
+```text
+npm test
+npm run build
+```
+
+Next build target: apply the migration and seed files to the hosted database.

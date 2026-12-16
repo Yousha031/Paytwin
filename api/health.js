@@ -1,11 +1,14 @@
 const SERVICE_NAME = 'paytwin-api';
 
-export function createHealthPayload(now = new Date()) {
+export function createHealthPayload(now = new Date(), environment = process.env) {
   return {
     ok: true,
     service: SERVICE_NAME,
     version: '0.1.0',
-    environment: process.env.VERCEL_ENV || process.env.NODE_ENV || 'development',
+    environment: environment.VERCEL_ENV || environment.NODE_ENV || 'development',
+    dependencies: {
+      database: environment.DATABASE_URL ? 'configured' : 'not_configured',
+    },
     timestamp: now.toISOString(),
   };
 }
