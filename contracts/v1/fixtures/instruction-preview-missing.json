@@ -1,0 +1,63 @@
+{
+  "base_version_id": "00000000-0000-4000-8000-000000000011",
+  "relationship_revision": 1,
+  "canonical_details": null,
+  "reviewed_details": {
+    "schema_version": "1",
+    "beneficiary_name": null,
+    "bank_name": "Sample Bank A",
+    "bank_country": null,
+    "account_number": null,
+    "iban": null,
+    "swift_bic": null,
+    "branch": null,
+    "routing_code": null,
+    "currency": null
+  },
+  "fingerprint": null,
+  "diff": [
+    {
+      "field": "beneficiary_name",
+      "before": "Fictional Exporter",
+      "after": null
+    },
+    {
+      "field": "bank_country",
+      "before": "BD",
+      "after": null
+    },
+    {
+      "field": "account_number",
+      "before": "0000123456",
+      "after": null
+    },
+    {
+      "field": "swift_bic",
+      "before": "DEMOBDD1",
+      "after": null
+    },
+    {
+      "field": "branch",
+      "before": "Sample Branch",
+      "after": null
+    },
+    {
+      "field": "routing_code",
+      "before": "000123",
+      "after": null
+    },
+    {
+      "field": "currency",
+      "before": "USD",
+      "after": null
+    }
+  ],
+  "changed_field_count": 7,
+  "missing_fields": [
+    "beneficiary_name",
+    "bank_country",
+    "currency",
+    "account_number_or_iban"
+  ],
+  "complete": false
+}

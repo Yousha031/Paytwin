@@ -1,0 +1,15 @@
+{
+  "inspected_head": "a6be3e291b5b7fd40b31b0b676fd3d057c71ac4d",
+  "submitted_sha_verified": false,
+  "files": {
+    "index.html": "a19274aea5fb71ce74b611fcc7eb6ca9ed68e268efdf887715f2051346a59a6d",
+    "src/main.jsx": "a3383c92eafbea63d151ec64c66a8b746334f717b41325f4474b2e7437db5dfa",
+    "src/styles.css": "9e8c0116f8079bf5d1967e45378cfa2a873c236600b82666be1063dcdae33e17",
+    "package.json": "badaa4a3a769e2e7e31ac38ef43ef1cfa1b6e3f12e3dac55ffec09d5eb4300a8",
+    "package-lock.json": "5c6f6e99769b6afa21d8fedd26a46ddb0b50a8ec234bd8c0728a1a939d3d0659",
+    "README.md": "32f7e1b55fb9d6221b8665b54137f771f3037970bca44ead9e8d230fcca41044",
+    "docs/round-1-positioning.md": "d5051b2f3b5eccbd4e55e5281499bcf65ab594fc36446e275d3bf29d09c68bbe",
+    "docs/market-research-and-business-model.md": "27668107d4d1d5b72bfcfbec1c57dc9713ee6d7a91df068ee00dbf1a83d72936",
+    "docs/customer-discovery-kit.md": "bdd87f0dddce1b63099e14655710afc2210eef017144dd97ffe84ce2db031ac4"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "before_version_id": "00000000-0000-4000-8000-000000000011",
+  "after_version_id": "00000000-0000-4000-8000-000000000012",
+  "diff": [
+    {
+      "field": "bank_name",
+      "before": "Sample Bank A",
+      "after": "Sample Bank B"
+    }
+  ],
+  "changed_field_count": 1,
+  "missing_fields": []
+}

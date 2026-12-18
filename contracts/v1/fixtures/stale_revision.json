@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "STALE_REVISION",
+    "message": "stale revision",
+    "field_errors": {}
+  }
+}

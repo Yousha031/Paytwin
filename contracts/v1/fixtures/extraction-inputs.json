@@ -1,0 +1,4 @@
+{
+  "00000000-0000-4000-8000-000000000041": "Bank name: Sample Bank A",
+  "00000000-0000-4000-8000-000000000042": "schema_version: 1\nbeneficiary_name: Fictional Exporter\nbank_name: Sample Bank A\nbank_country: BD\naccount_number: 0000123456\nswift_bic: DEMOBDD1\nbranch: Sample Branch\nrouting_code: 000123\ncurrency: USD"
+}

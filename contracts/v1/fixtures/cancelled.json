@@ -1,0 +1,44 @@
+{
+  "id": "00000000-0000-4000-8000-000000000020",
+  "relationship_id": "00000000-0000-4000-8000-000000000001",
+  "base_version_id": "00000000-0000-4000-8000-000000000011",
+  "proposed_version": {
+    "id": "00000000-0000-4000-8000-000000000012",
+    "relationship_id": "00000000-0000-4000-8000-000000000001",
+    "version_no": 2,
+    "canonical_details": {
+      "schema_version": "1",
+      "beneficiary_name": "Fictional Exporter",
+      "bank_name": "Sample Bank B",
+      "bank_country": "BD",
+      "account_number": "0000123456",
+      "iban": null,
+      "swift_bic": "DEMOBDD1",
+      "branch": "Sample Branch",
+      "routing_code": "000123",
+      "currency": "USD"
+    },
+    "fingerprint": "7e764840fd185b6c213ae6b4dd460647d18510c923a2c2616acefe630a9ab1f6",
+    "created_by": "00000000-0000-4000-8000-000000000002",
+    "created_at": "2026-12-17T06:00:00Z",
+    "revoked": false
+  },
+  "source": "BUYER_REPORT",
+  "status": "CANCELLED",
+  "expires_at": "2026-12-20T06:00:00Z",
+  "revision": 2,
+  "diff": [
+    {
+      "field": "bank_name",
+      "before": "Sample Bank A",
+      "after": "Sample Bank B"
+    }
+  ],
+  "decisions": [],
+  "allowed_actions": [],
+  "notification_summary": {
+    "queued": 1,
+    "provider_accepted": 0,
+    "failed": 0
+  }
+}

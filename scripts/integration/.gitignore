@@ -1,0 +1,5 @@
+.npm-cache/
+__pycache__/
+.baseline/
+.playwright-cli/
+output/

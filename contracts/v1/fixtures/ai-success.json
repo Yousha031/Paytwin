@@ -1,0 +1,76 @@
+{
+  "id": "00000000-0000-4000-8000-000000000042",
+  "status": "SUCCEEDED",
+  "fields": {
+    "schema_version": "1",
+    "beneficiary_name": "Fictional Exporter",
+    "bank_name": "Sample Bank A",
+    "bank_country": "BD",
+    "account_number": "0000123456",
+    "iban": null,
+    "swift_bic": "DEMOBDD1",
+    "branch": "Sample Branch",
+    "routing_code": "000123",
+    "currency": "USD"
+  },
+  "evidence": [
+    {
+      "field": "schema_version",
+      "quote": "1",
+      "start": 16,
+      "end": 17
+    },
+    {
+      "field": "beneficiary_name",
+      "quote": "Fictional Exporter",
+      "start": 36,
+      "end": 54
+    },
+    {
+      "field": "bank_name",
+      "quote": "Sample Bank A",
+      "start": 66,
+      "end": 79
+    },
+    {
+      "field": "bank_country",
+      "quote": "BD",
+      "start": 94,
+      "end": 96
+    },
+    {
+      "field": "account_number",
+      "quote": "0000123456",
+      "start": 113,
+      "end": 123
+    },
+    {
+      "field": "swift_bic",
+      "quote": "DEMOBDD1",
+      "start": 135,
+      "end": 143
+    },
+    {
+      "field": "branch",
+      "quote": "Sample Branch",
+      "start": 152,
+      "end": 165
+    },
+    {
+      "field": "routing_code",
+      "quote": "000123",
+      "start": 114,
+      "end": 120
+    },
+    {
+      "field": "currency",
+      "quote": "USD",
+      "start": 197,
+      "end": 200
+    }
+  ],
+  "missing_fields": [],
+  "ambiguities": [],
+  "model": "fixture-only",
+  "prompt_version": "1"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "00000000-0000-4000-8000-000000000041",
+  "status": "PARTIAL",
+  "fields": {
+    "schema_version": null,
+    "beneficiary_name": null,
+    "bank_name": "Sample Bank A",
+    "bank_country": null,
+    "account_number": null,
+    "iban": null,
+    "swift_bic": null,
+    "branch": null,
+    "routing_code": null,
+    "currency": null
+  },
+  "evidence": [
+    {
+      "field": "bank_name",
+      "quote": "Sample Bank A",
+      "start": 11,
+      "end": 24
+    }
+  ],
+  "missing_fields": [
+    "schema_version",
+    "beneficiary_name",
+    "bank_country",
+    "account_number",
+    "iban",
+    "swift_bic",
+    "branch",
+    "routing_code",
+    "currency"
+  ],
+  "ambiguities": [],
+  "model": "fixture-only",
+  "prompt_version": "1"
+}
