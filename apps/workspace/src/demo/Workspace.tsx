@@ -85,6 +85,7 @@ export default function Workspace() {
         </>}
         <a className="cta" href="#/app/review-email">Review an email</a>
       </section> : route === '#/app/transactions/demo' ? <section>
+        <AgreementBridge state={state.hold ? 'pending' : state.transaction.version !== state.active ? 'revalidation' : 'agreed'} version={version}/>
         <h2>{state.transaction.invoice}</h2><p>{state.transaction.amount} {state.transaction.currency} · {state.transaction.payment}</p>
         <p>Selected V{String(state.transaction.version).padStart(2,'0')} · Current {version} · Transaction revision {state.transaction.revision} · Epoch {state.epoch}</p>
         <p>Fingerprint DEMO-V{state.transaction.version}</p>

@@ -70,3 +70,33 @@ textarea{width:100%;min-height:140px;border:1px solid #617869;border-radius:10px
 .confirmation{display:inline-block;vertical-align:top;margin:8px}
 summary{cursor:pointer;padding:16px 0}
 #workspace-content:focus{outline:none}
+
+.dimensional{container-type:inline-size}
+.agreement-stage{height:280px;perspective:900px;position:relative;isolation:isolate}
+.agreement-platform{position:absolute;inset:20px 0 30px;transform-style:preserve-3d;transform:rotateX(calc(18deg + var(--pointer-y,0deg))) rotateY(calc(var(--view-angle,0deg) + var(--pointer-x,0deg)));transition:transform 200ms ease-out}
+.platform-grid{position:absolute;inset:70px 0 0;border-radius:30px;background:repeating-linear-gradient(0deg,transparent 0 23px,#245c4512 24px 25px),repeating-linear-gradient(90deg,transparent 0 23px,#245c4512 24px 25px),linear-gradient(135deg,#e5ebdd,#d7e4c7);border:1px solid #b6c9a6;transform:rotateX(55deg) translateZ(-36px);box-shadow:0 16px 0 #c3d2b4,0 35px 35px #183b3225}
+.party-tower{position:absolute;top:52px;width:28%;height:130px;border:1px solid #b6c9a6;border-radius:18px;background:linear-gradient(145deg,#fffef8,#dce8cf);box-shadow:0 4px 0 #c3d2b4,0 8px 0 #b4c6a3,0 26px 22px #183b3225;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:translateZ(28px)}
+.exporter-tower{left:1%}.buyer-tower{right:1%}
+.party-tower b{font-size:clamp(13px,4cqw,20px)}
+.party-tower small{font-size:10px;letter-spacing:0;color:#38594d;text-align:center;margin:5px}
+.tower-symbol{font-size:30px;color:#245c45;line-height:1;margin-bottom:8px}
+.version-stack{position:absolute;left:35%;width:30%;top:26px;height:160px;transform-style:preserve-3d;animation:version-float 8s ease-in-out infinite}
+.version-face,.version-layer{position:absolute;inset:0;border-radius:18px;background:#245c45;border:1px solid #548a62;transform:translateZ(55px)}
+.version-face{display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 18px 30px #183b3240;background:linear-gradient(145deg,#377858,#183b32)}
+.version-face small{color:#e5ebdd;font-size:10px;letter-spacing:.05em}
+.version-face strong{font-family:monospace;font-size:clamp(26px,9cqw,44px);color:#fffef8;line-height:1.4}
+.version-face span{color:#fffef8;font-size:9px;letter-spacing:.12em}
+.version-layer{transform:translateZ(38px) translateY(10px);background:#95b886}
+.version-layer:first-child{transform:translateZ(20px) translateY(20px);background:#c3d2b4}
+.connection-track{position:absolute;left:14%;right:14%;top:120px;height:8px;border-radius:10px;background:#5e8966;transform:translateZ(6px)}
+.connection-track i{position:absolute;width:10px;height:10px;top:-1px;border-radius:50%;background:#fffef8;box-shadow:0 0 10px #f5f3e8;animation:connection-travel 8s linear infinite}
+.connection-track i:nth-child(2){animation-delay:-2.6s}.connection-track i:nth-child(3){animation-delay:-5.2s}
+.pending .connection-track{background:repeating-linear-gradient(90deg,#5e8966 0 12px,transparent 12px 19px)}
+.revalidation .version-face{background:linear-gradient(145deg,#a95732,#793b19)}
+.visual-controls{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:12px 0}
+.visual-controls button{font-size:12px;padding:8px 10px;min-height:36px;min-width:36px}
+.motion-paused *{animation-play-state:paused!important}
+@keyframes connection-travel{from{left:0}to{left:96%}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.grid>section:has(.agreement-visual){transition:box-shadow 200ms,translate 200ms}.grid>section:has(.agreement-visual):hover{translate:0 -4px;box-shadow:0 28px 55px #183b3225}}
+@container(max-width:330px){.agreement-stage{height:235px}.party-tower{height:110px}.version-stack{height:140px}.party-tower small{display:none}}
+@media(prefers-reduced-motion:reduce){.agreement-platform,.platform-grid,.party-tower,.version-face,.version-layer{transform:none!important}.version-stack{animation:none!important}.connection-track{transform:none!important}.connection-track i{display:none}.version-layer{display:none}.agreement-platform{transition:none!important}.agreement-stage{perspective:none}}

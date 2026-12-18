@@ -115,3 +115,18 @@ test('keyboard opens and closes navigation, and dashboard response states recove
   await page.setViewportSize({width:1366,height:768})
   await page.screenshot({path:'test-evidence/desktop-dashboard.png',fullPage:true})
 })
+
+test('3D visual responds to rotation, reset and pause controls', async ({page}) => {
+  await page.goto('/#/app/transactions/demo')
+  const stage = page.locator('.agreement-stage')
+  await page.getByRole('button',{name:'Rotate visual right'}).click()
+  await expect(stage).toHaveCSS('--view-angle','8deg')
+  await page.getByRole('button',{name:'Reset visual angle'}).click()
+  await expect(stage).toHaveCSS('--view-angle','0deg')
+  await page.getByRole('button',{name:'Pause motion'}).click()
+  await expect(page.getByRole('button',{name:'Resume motion'})).toHaveAttribute('aria-pressed','true')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect(page.locator('.agreement-platform')).toHaveCSS('transform','none')
+  await page.setViewportSize({width:1366,height:900})
+  await page.screenshot({path:'test-evidence/interactive-3d-transaction.png',fullPage:true})
+})
