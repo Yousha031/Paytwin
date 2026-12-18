@@ -1,0 +1,7 @@
+{
+  "setup": "Edge headless, localhost production build, 390x844, reduced motion, no network or CPU throttling",
+  "metrics": {
+    "lcp": 548,
+    "cls": 0
+  }
+}
