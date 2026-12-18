@@ -1,0 +1,156 @@
+{
+  "contract_version": "1.5.0",
+  "fictional": true,
+  "clock": "2026-12-17T06:00:00Z",
+  "note": "Alternative snapshots, not a sequential database seed; actor-specific allowed_actions are UI hints only.",
+  "fixtures": [
+    {
+      "file": "me-exporter.json",
+      "schema": "Me"
+    },
+    {
+      "file": "me-buyer.json",
+      "schema": "Me"
+    },
+    {
+      "file": "relationship.json",
+      "schema": "Relationship"
+    },
+    {
+      "file": "relationships.json",
+      "schema": "RelationshipPage"
+    },
+    {
+      "file": "pending-report.json",
+      "schema": "Change"
+    },
+    {
+      "file": "authorized-change.json",
+      "schema": "Change"
+    },
+    {
+      "file": "agreed-v2.json",
+      "schema": "Change"
+    },
+    {
+      "file": "expired.json",
+      "schema": "Change"
+    },
+    {
+      "file": "denied.json",
+      "schema": "Change"
+    },
+    {
+      "file": "rejected.json",
+      "schema": "Change"
+    },
+    {
+      "file": "cancelled.json",
+      "schema": "Change"
+    },
+    {
+      "file": "hold.json",
+      "schema": "Relationship"
+    },
+    {
+      "file": "relationship-agreed-v2.json",
+      "schema": "Relationship"
+    },
+    {
+      "file": "version-history.json",
+      "schema": "VersionHistoryPage"
+    },
+    {
+      "file": "version-detail.json",
+      "schema": "VersionDetail"
+    },
+    {
+      "file": "instruction-preview.json",
+      "schema": "InstructionPreview"
+    },
+    {
+      "file": "instruction-preview-missing.json",
+      "schema": "InstructionPreview"
+    },
+    {
+      "file": "instruction-diff.json",
+      "schema": "InstructionDiff"
+    },
+    {
+      "file": "transaction-confirmed.json",
+      "schema": "Transaction"
+    },
+    {
+      "file": "transaction-draft.json",
+      "schema": "Transaction"
+    },
+    {
+      "file": "transaction-initiated.json",
+      "schema": "Transaction"
+    },
+    {
+      "file": "transaction-stale.json",
+      "schema": "Transaction"
+    },
+    {
+      "file": "transactions.json",
+      "schema": "TransactionPage"
+    },
+    {
+      "file": "ai-unavailable.json",
+      "schema": "Extraction"
+    },
+    {
+      "file": "ai-partial.json",
+      "schema": "Extraction"
+    },
+    {
+      "file": "ai-success.json",
+      "schema": "Extraction"
+    },
+    {
+      "file": "mail-queued.json",
+      "schema": "Change"
+    },
+    {
+      "file": "mail-failed.json",
+      "schema": "Change"
+    },
+    {
+      "file": "notifications.json",
+      "schema": "NotificationPage"
+    },
+    {
+      "file": "audit.json",
+      "schema": "AuditEventPage"
+    },
+    {
+      "file": "unauthenticated.json",
+      "schema": "Error"
+    },
+    {
+      "file": "forbidden.json",
+      "schema": "Error"
+    },
+    {
+      "file": "stale_revision.json",
+      "schema": "Error"
+    },
+    {
+      "file": "dependency_unavailable.json",
+      "schema": "Error"
+    },
+    {
+      "file": "ai-review.json",
+      "schema": "ExtractionReview"
+    },
+    {
+      "file": "recovery-required.json",
+      "schema": "Relationship"
+    },
+    {
+      "file": "recovered-v1.json",
+      "schema": "Relationship"
+    }
+  ]
+}

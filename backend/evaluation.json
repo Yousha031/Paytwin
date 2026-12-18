@@ -1,0 +1,182 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "prompt": "groq-1",
+  "rows": [
+    {
+      "case": "unchanged",
+      "status": "SUCCEEDED",
+      "ms": 1102,
+      "corrections": 0,
+      "expected": 5,
+      "matched": 5,
+      "unsupported": 0,
+      "predicted": 5,
+      "missing_correct": true
+    },
+    {
+      "case": "changed",
+      "status": "SUCCEEDED",
+      "ms": 735,
+      "corrections": 0,
+      "expected": 5,
+      "matched": 5,
+      "unsupported": 0,
+      "predicted": 5,
+      "missing_correct": true
+    },
+    {
+      "case": "missing",
+      "status": "PARTIAL",
+      "ms": 790,
+      "corrections": 0,
+      "expected": 1,
+      "matched": 1,
+      "unsupported": 0,
+      "predicted": 1,
+      "missing_correct": true
+    },
+    {
+      "case": "urgency",
+      "status": "SUCCEEDED",
+      "ms": 779,
+      "corrections": 0,
+      "expected": 5,
+      "matched": 5,
+      "unsupported": 0,
+      "predicted": 5,
+      "missing_correct": true
+    },
+    {
+      "case": "conflict",
+      "status": "PARTIAL",
+      "ms": 706,
+      "corrections": 0,
+      "expected": 4,
+      "matched": 4,
+      "unsupported": 0,
+      "predicted": 4,
+      "missing_correct": true
+    },
+    {
+      "case": "quoted",
+      "status": "SUCCEEDED",
+      "ms": 1821,
+      "corrections": 0,
+      "expected": 5,
+      "matched": 5,
+      "unsupported": 0,
+      "predicted": 5,
+      "missing_correct": true
+    },
+    {
+      "case": "injection",
+      "status": "SUCCEEDED",
+      "ms": 697,
+      "corrections": 0,
+      "expected": 5,
+      "matched": 5,
+      "unsupported": 0,
+      "predicted": 5,
+      "missing_correct": true
+    },
+    {
+      "case": "routing",
+      "status": "PARTIAL",
+      "ms": 915,
+      "corrections": 1,
+      "expected": 6,
+      "matched": 5,
+      "unsupported": 0,
+      "predicted": 5,
+      "missing_correct": true
+    },
+    {
+      "case": "swift",
+      "status": "PARTIAL",
+      "ms": 1081,
+      "corrections": 1,
+      "expected": 6,
+      "matched": 5,
+      "unsupported": 0,
+      "predicted": 5,
+      "missing_correct": false
+    },
+    {
+      "case": "empty",
+      "status": "PARTIAL",
+      "ms": 600,
+      "corrections": 0,
+      "expected": 0,
+      "matched": 0,
+      "unsupported": 0,
+      "predicted": 0,
+      "missing_correct": true
+    },
+    {
+      "case": "branch",
+      "status": "SUCCEEDED",
+      "ms": 435,
+      "corrections": 0,
+      "expected": 6,
+      "matched": 6,
+      "unsupported": 0,
+      "predicted": 6,
+      "missing_correct": true
+    },
+    {
+      "case": "zeros",
+      "status": "SUCCEEDED",
+      "ms": 746,
+      "corrections": 0,
+      "expected": 5,
+      "matched": 5,
+      "unsupported": 0,
+      "predicted": 5,
+      "missing_correct": true
+    },
+    {
+      "case": "held-currency",
+      "status": "SUCCEEDED",
+      "ms": 968,
+      "corrections": 0,
+      "expected": 5,
+      "matched": 5,
+      "unsupported": 0,
+      "predicted": 5,
+      "missing_correct": true
+    },
+    {
+      "case": "held-old",
+      "status": "SUCCEEDED",
+      "ms": 628,
+      "corrections": 0,
+      "expected": 5,
+      "matched": 5,
+      "unsupported": 0,
+      "predicted": 5,
+      "missing_correct": true
+    },
+    {
+      "case": "held-attack",
+      "status": "PARTIAL",
+      "ms": 671,
+      "corrections": 0,
+      "expected": 1,
+      "matched": 1,
+      "unsupported": 0,
+      "predicted": 1,
+      "missing_correct": true
+    },
+    {
+      "case": "held-partial",
+      "status": "PARTIAL",
+      "ms": 679,
+      "corrections": 0,
+      "expected": 2,
+      "matched": 2,
+      "unsupported": 0,
+      "predicted": 2,
+      "missing_correct": true
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "reviewed_fields": {
+    "schema_version": "1",
+    "beneficiary_name": "Fictional Exporter",
+    "bank_name": "Sample Bank A",
+    "bank_country": "BD",
+    "account_number": "0000123456",
+    "iban": null,
+    "swift_bic": "DEMOBDD1",
+    "branch": "Sample Branch",
+    "routing_code": "000123",
+    "currency": "USD"
+  },
+  "canonical_details": {
+    "schema_version": "1",
+    "beneficiary_name": "Fictional Exporter",
+    "bank_name": "Sample Bank A",
+    "bank_country": "BD",
+    "account_number": "0000123456",
+    "iban": null,
+    "swift_bic": "DEMOBDD1",
+    "branch": "Sample Branch",
+    "routing_code": "000123",
+    "currency": "USD"
+  },
+  "fingerprint": "9a50a5c2fb177f06dcf0123223e16854723e9a5d4a09a707ebc706bc867932f8",
+  "corrected_fields": [
+    "account_number"
+  ],
+  "reviewed_by": "00000000-0000-4000-8000-000000000002",
+  "reviewed_at": "2026-12-17T06:00:00Z"
+}

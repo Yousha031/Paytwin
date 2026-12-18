@@ -1,0 +1,23 @@
+"""Run one bounded batch from a scheduler. Commands also enforce deadlines."""
+from app.auth import settings
+from app.changes import expire
+import psycopg
+from psycopg.rows import dict_row
+
+
+def sweep(db):
+    rows = db.execute("""SELECT r.id,r.pending_change_id FROM relationships r
+        JOIN change_requests c ON c.id=r.pending_change_id
+        WHERE c.expires_at<=clock_timestamp()
+        AND c.status IN ('AWAITING_EXPORTER_AUTHORIZATION','AWAITING_BUYER_ACCEPTANCE')
+        ORDER BY c.expires_at LIMIT 100 FOR UPDATE OF r SKIP LOCKED""").fetchall()
+    return sum(expire(db,row) for row in rows)
+
+
+if __name__=="__main__":
+    with psycopg.connect(settings.app_database_url.get_secret_value(),sslmode="require",
+                         connect_timeout=5,row_factory=dict_row) as db:
+        db.execute("SET LOCAL ROLE paytwin_app")
+        db.execute("SET LOCAL search_path=pg_catalog,paytwin")
+        count=sweep(db)
+    print("Expired requests",count)

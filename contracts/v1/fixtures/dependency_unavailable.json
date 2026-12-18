@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "DEPENDENCY_UNAVAILABLE",
+    "message": "dependency unavailable",
+    "field_errors": {}
+  }
+}

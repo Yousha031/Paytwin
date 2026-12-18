@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "id": "00000000-0000-4000-8000-000000000050",
+      "event_id": "00000000-0000-4000-8000-000000000060",
+      "type": "BUYER_REPORT",
+      "entity_ref": "00000000-0000-4000-8000-000000000020",
+      "created_at": "2026-12-17T06:00:00Z",
+      "read_at": null,
+      "relationship_id": "00000000-0000-4000-8000-000000000001",
+      "delivery_status": "queued"
+    }
+  ],
+  "next_cursor": null,
+  "unread_count": 1
+}

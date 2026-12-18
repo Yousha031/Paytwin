@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "UNAUTHENTICATED",
+    "message": "unauthenticated",
+    "field_errors": {}
+  }
+}
