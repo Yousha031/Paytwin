@@ -1,0 +1,105 @@
+async page => {
+  const browser=page.context().browser()
+  const other=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'})
+  const buyer=await other.newPage()
+  const exporter=page
+  const steps=[]
+  const errors=[]
+  const suffix=Date.now()+'@example.invalid'
+  async function login(p,role){
+    p.setDefaultTimeout(5500)
+    p.on('pageerror',e=>errors.push(e.message))
+    p.on('response',res=>{if(res.status()>=400 && res.url().includes('8017')) errors.push(res.url()+' '+res.status())})
+    await p.goto('http://localhost:5174/#/login')
+    await p.reload()
+    await p.getByLabel('Email',{exact:true}).fill(role+suffix)
+    await p.getByLabel('Password',{exact:true}).fill('fictional-test-'+role)
+    await click(p,'Sign in')
+    await p.getByRole('link',{name:'Open workspace'}).click()
+    await p.getByText('CURRENT AGREEMENT',{exact:true}).waitFor()
+    if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('Horizontal overflow')
+    steps.push(role)
+  }
+  async function click(p,name){
+    await p.getByRole('button',{name,exact:typeof name==='string'}).click()
+    await p.locator('.live fieldset[disabled]').waitFor({state:'detached'})
+    steps.push(String(name))
+  }
+  async function report(bank){
+    await buyer.getByLabel('Bank name',{exact:true}).fill(bank)
+    await click(buyer,'Preview changes')
+    await click(buyer,'Report change')
+    await click(exporter,'Refresh')
+  }
+  try{
+    page.setDefaultTimeout(8500)
+    await page.goto('http://localhost:5174/#/login')
+    await page.getByText('LOCAL REVIEW',{exact:false}).waitFor()
+    await click(page,'Sign up for a test workspace')
+    for(const role of ['Exporter','Buyer']){
+      await page.getByLabel(role+' email').fill(role.toLowerCase()+suffix)
+      await page.getByLabel(role+' password').fill('fictional-test-'+role.toLowerCase())
+      await click(page,'Sign up '+role.toLowerCase())
+      await page.getByText(role+' registered.',{exact:true}).waitFor()
+    }
+    await click(page,'Link accounts and create workspace')
+    await page.getByText('Your test workspace is ready',{exact:true}).waitFor()
+    await login(exporter,'exporter')
+    await login(buyer,'buyer')
+    await report('Bank Denied')
+    await click(exporter,'Deny')
+    await click(buyer,'Refresh')
+    await report('Bank Rejected')
+    await click(exporter,'Authorize')
+    await click(buyer,'Refresh')
+    await click(buyer,'Reject')
+    await click(buyer,/Confirm keeping/)
+    await click(exporter,'Refresh')
+    await click(exporter,/Confirm keeping/)
+    await click(buyer,'Refresh')
+    await report('Bank Approved')
+    await click(exporter,'Authorize')
+    await click(buyer,'Refresh')
+    await click(buyer,'Accept')
+    await click(exporter,'Refresh')
+    await exporter.getByRole('heading',{name:'Bank Approved'}).waitFor()
+    await click(exporter,'Transactions')
+    await click(exporter,'Rebind')
+    await click(exporter,'Attest')
+    await click(buyer,'Transactions')
+    await click(buyer,'Refresh')
+    await click(buyer,'Attest')
+    await buyer.getByText(/Both parties confirmed/).first().waitFor()
+    await click(exporter,/Inbox/)
+    await exporter.getByRole('button',{name:'Mark read'}).first().click()
+    await exporter.locator('.live fieldset[disabled]').waitFor({state:'detached'})
+    await click(exporter,'Audit')
+    await exporter.getByText('Accept',{exact:true}).first().waitFor()
+    await click(exporter,'History')
+    await exporter.getByText(/Current agreed/).first().waitFor()
+    await click(buyer,'Report initiated')
+    await click(buyer,'Report paid')
+    await buyer.getByText(/Paid reported/).first().waitFor()
+    await buyer.getByText('New transaction',{exact:true}).click()
+    await buyer.getByLabel('Invoice reference').first().fill('LOCAL-123')
+    await buyer.getByLabel(/Amount \(/).first().fill('123.45')
+    await click(buyer,'Create transaction')
+    await buyer.getByRole('heading',{name:'LOCAL-123'}).waitFor()
+    await click(buyer,'Agreement')
+    await buyer.getByText('Extract from email',{exact:true}).click()
+    await buyer.getByLabel('Original email').fill('Fictional account change for review')
+    await click(buyer,'Extract fields')
+    await buyer.getByText(/Unavailable · Verify/).waitFor()
+    for (const [name,value] of Object.entries({'Beneficiary name':'Fictional Exporter','Bank name':'Manual Bank',
+      'Bank country':'BD','Currency':'USD','Account number':'000123456'}))
+      await buyer.getByLabel(name,{exact:true}).fill(value)
+    await click(buyer,'Preview changes')
+    await click(buyer,'Save reviewed fields')
+    await click(buyer,'Report change')
+    await click(buyer,'Cancel')
+    if(errors.length) throw Error(errors.join(', '))
+    return {passed:true,steps}
+  }catch(e){
+    return {passed:false,steps,errors,reason:e.message,exporter:(await exporter.locator('body').innerText()).slice(-600),buyer:(await buyer.locator('body').innerText()).slice(-550)}
+  }finally{await other.close()}
+}

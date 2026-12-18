@@ -76,6 +76,13 @@ def seed(db, exporter, buyer, reset=False):
         db.execute("""TRUNCATE organizations,memberships,relationships,instruction_versions,
             change_requests,decisions,extraction_runs,transactions,attestations,
             notifications,notification_outbox,audit_events,idempotency_records""")
+    insert_sample_pair(db, actors, demo_id)
+
+
+def insert_sample_pair(db, actors, make_id):
+    """Insert one independent pair inside the caller's transaction."""
+    rel, version = make_id(1), make_id(11)
+    orgs = [make_id(4), make_id(5)]
     for org, actor, role in zip(orgs, actors, ("EXPORTER", "BUYER")):
         db.execute("INSERT INTO organizations VALUES (%s,%s,%s,true)", (org, "Fictional " + role, role))
         db.execute("INSERT INTO memberships(user_id,organization_id) VALUES (%s,%s)", (actor, org))
@@ -92,7 +99,7 @@ def seed(db, exporter, buyer, reset=False):
     for actor, org, action in zip(actors,orgs,("INITIAL_AUTHORIZATION","INITIAL_ACCEPTANCE")):
         db.execute("INSERT INTO audit_events(relationship_id,actor_id,organization_id,action,entity_ref) VALUES (%s,%s,%s,%s,%s)", (rel,actor,org,action,version))
     for n, state in enumerate(("UNPAID","PAID_REPORTED"),30):
-        tx = demo_id(n)
+        tx = make_id(n)
         db.execute("INSERT INTO transactions VALUES (%s,%s,%s,1250.00,'USD',%s,1,%s)", (tx,rel,f"SAMPLE-INV-{n-29:03}",version,state))
         for actor, org in zip(actors,orgs):
             db.execute("""INSERT INTO attestations(relationship_id,transaction_id,transaction_revision,
@@ -101,7 +108,8 @@ def seed(db, exporter, buyer, reset=False):
     for n, body in enumerate(("Please use Sample Bank B, account 0000123456.",
                               "Correction pending. Please confirm the branch.",
                               "Our current instruction remains Sample Bank A, account 0000123456."),40):
-        db.execute("INSERT INTO extraction_runs(id,relationship_id,created_by,raw_email,status) VALUES (%s,%s,%s,%s,'PENDING')", (demo_id(n),rel,actors[1],body))
+        db.execute("INSERT INTO extraction_runs(id,relationship_id,created_by,raw_email,status) VALUES (%s,%s,%s,%s,'PENDING')", (make_id(n),rel,actors[1],body))
+    return rel
 
 
 def main():

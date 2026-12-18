@@ -1,4 +1,6 @@
-"""Run one bounded batch from a scheduler. Commands also enforce deadlines."""
+"""Run a bounded batch once or poll every minute during local development."""
+import argparse
+import time
 from app.auth import settings
 from app.changes import expire
 import psycopg
@@ -14,10 +16,28 @@ def sweep(db):
     return sum(expire(db,row) for row in rows)
 
 
-if __name__=="__main__":
+def once():
     with psycopg.connect(settings.app_database_url.get_secret_value(),sslmode="require",
                          connect_timeout=5,row_factory=dict_row) as db:
         db.execute("SET LOCAL ROLE paytwin_app")
         db.execute("SET LOCAL search_path=pg_catalog,paytwin")
         count=sweep(db)
-    print("Expired requests",count)
+    return count
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--watch",action="store_true")
+    watch=parser.parse_args().watch
+    while True:
+        try:
+            count=once()
+            if count or not watch:
+                print("Expired requests",count,flush=True)
+        except psycopg.Error as error:
+            if not watch:
+                raise
+            print("Expiry check failed, retrying in one minute",type(error).__name__,flush=True)
+        if not watch:
+            break
+        time.sleep(60)

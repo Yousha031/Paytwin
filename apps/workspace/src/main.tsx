@@ -9,18 +9,27 @@ import '@fontsource/dm-sans/latin-600.css'
 import './style.css'
 
 const env = import.meta.env
+const LocalSignup = import.meta.env.DEV && env.VITE_LOCAL_SIGNUP==='on' ? lazy(()=>import('./LocalSignup')) : null
+const shared = import.meta.env.DEV && env.VITE_LOCAL_SERVICES === 'shared'
+if (shared && !location.hash) history.replaceState(null,'','#/login')
+const localReview = import.meta.env.DEV && env.VITE_SUPABASE_URL === 'http://127.0.0.1:8017'
 const client = env.VITE_SUPABASE_URL && env.VITE_SUPABASE_PUBLISHABLE_KEY
   ? createClient(env.VITE_SUPABASE_URL,env.VITE_SUPABASE_PUBLISHABLE_KEY,
       {auth:{persistSession:false,detectSessionInUrl:false}})
   : null
 const api = env.VITE_API_BASE_URL?.replace(/\/+$/,'')
 const ready = client && api && /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$))/.test(api)
-const DemoWorkspace = import.meta.env.DEV ? lazy(() => import('./demo/Workspace')) : null
+const DemoWorkspace = import.meta.env.DEV && !shared ? lazy(() => import('./demo/Workspace')) : null
 const HeadingEntrance = lazy(() => import('./visual/HeadingEntrance'))
+const LiveWorkspace = lazy(() => import('./LiveWorkspace'))
+const liveRequest = ready && client && api ? createApiClient(api, async () =>
+  (await client.auth.getSession()).data.session?.access_token ?? null) : null
 
 function Login({onIdentity}: {onIdentity:(value:Identity|null)=>void}){
+  const [signup,setSignup]=useState(false)
   const [status,setStatus]=useState('')
   const [busy,setBusy]=useState(false)
+  const [visible,setVisible]=useState(false)
   const lock=useRef(false)
   const [access,setAccess]=useState<'signed-out' | 'verified' | 'denied'>('signed-out')
   const [identity,setIdentity]=useState<Identity | null>(null)
@@ -69,6 +78,7 @@ function Login({onIdentity}: {onIdentity:(value:Identity|null)=>void}){
     const form=event.currentTarget
     const fields=new FormData(form)
     form.reset()
+    setVisible(false)
     const revision = sessionRevision.current
     let message='Sign-in failed. Check your details and try again.'
     try{
@@ -98,6 +108,9 @@ function Login({onIdentity}: {onIdentity:(value:Identity|null)=>void}){
       setBusy(false)
     }
   }
+  if(signup && LocalSignup) return <Suspense fallback={<p>Loading registration…</p>}>
+    <LocalSignup review={localReview} back={()=>{setSignup(false);setStatus('');setVisible(false)}}/>
+  </Suspense>
   return <section><a href="#/">← Overview</a>
     <h2>{access === 'verified' ? 'Signed in' : access === 'denied' ? 'Workspace access denied' : 'Company sign-in'}</h2>
     {access === 'verified' && identity ? <>
@@ -108,12 +121,19 @@ function Login({onIdentity}: {onIdentity:(value:Identity|null)=>void}){
     access === 'denied' ? <><p role="alert">{status}</p>
       <button onClick={() => {setAccess('signed-out'); setStatus('')}}>Use a different account</button></> :
     <form onSubmit={submit}>
-      <p>Use your assigned exporter or buyer test account.</p>
+      <p>{shared ? 'Use your exporter or buyer email and the PayTwin password you created. Your Gmail password is separate.' : 'Use your assigned exporter or buyer test account.'}</p>
       {!ready && <p role="status">Sign-in paused until the workspace API and Supabase settings are configured.</p>}
       <label>Email<input type="email" name="email" autoComplete="username" required/></label>
-      <label>Password<input type="password" name="password" autoComplete="current-password" required/></label>
+      <label htmlFor="login-password">Password</label>
+      <div className="password-entry">
+        <input id="login-password" type={visible?'text':'password'} name="password" autoComplete="current-password" required/>
+        <button type="button" aria-controls="login-password" aria-label={visible?'Hide password':'Show password'}
+          onClick={()=>setVisible(!visible)}>{visible?'Hide':'Show'}</button>
+      </div>
       <p role="alert">{status}</p>
       <button disabled={!ready||busy}>{busy?'Signing in…':'Sign in'}</button>
+      {LocalSignup && <button type="button" className="signup-link" disabled={busy}
+        onClick={()=>setSignup(true)}>Sign up for a test workspace</button>}
     </form>}
   </section>
 }
@@ -135,8 +155,15 @@ function App(){
     return <Suspense fallback={<main><p role="status">Loading demo…</p></main>}><DemoWorkspace/></Suspense>
   }
   const workspace = route.startsWith('#/app')
-  return <main><header>◈ PAYTWIN</header>
-    <div className="grid items-center gap-12 lg:grid-cols-2">
+  return <main><header>◈ PAYTWIN {localReview && <small>· LOCAL REVIEW · FICTIONAL DATA</small>}
+    {shared && <div className="shared-session"><small>Shared Supabase · Local mail worker {env.VITE_MAIL_WORKER==='on'?'on':'off'}</small>
+      <a href="#/login" target="_blank" rel="noopener noreferrer">Sign in as the other company ↗</a></div>}
+    </header>
+    {workspace && identity && liveRequest && <Suspense fallback={<p>Loading workspace…</p>}>
+      <LiveWorkspace key={identity.id} identity={identity} request={liveRequest}
+        expire={() => {updateIdentity(null); void client?.auth.signOut({scope:'local'}); location.hash='#/login'}}/>
+    </Suspense>}
+    <div hidden={workspace && !!identity} className="grid items-center gap-12 lg:grid-cols-2">
       <article><small>EXPORTER & BUYER WORKSPACE</small>
         <h1><Suspense fallback="Which version did both sides agree to?"><HeadingEntrance text="Which version did both sides agree to?"/></Suspense></h1>
         <p>A new email can change bank details while an invoice still points to the old version. Compare the change and check which transactions need another review.</p>
@@ -144,9 +171,9 @@ function App(){
         {DemoWorkspace && <a className="cta" href="#/app" onClick={() => {if (!identity) setSessionRequired(false)}}>Explore frontend demo</a>}
       </article>
       <div hidden={route !== '#/login'}><Login onIdentity={updateIdentity}/></div>
-      {workspace ? <section><h2>{identity ? identity.display_name : 'Sign in to continue'}</h2>
-        <p>{identity ? 'Workspace data is unavailable until the relationship API is connected. Retry after the integration is configured.' : 'Your session is required to access company records.'}</p>
-        <a className="cta" href="#/login">{identity ? 'Manage session' : 'Sign in'}</a>
+      {workspace ? <section><h2>Sign in to continue</h2>
+        <p>Your session is required to access company records.</p>
+        <a className="cta" href="#/login">Sign in</a>
       </section> : route!=='#/login' && <section className="example">
         <small>EXAMPLE AGREEMENT · PAY-001</small>
         <AgreementBridge/>

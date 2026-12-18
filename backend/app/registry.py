@@ -19,6 +19,25 @@ def authorized_relationship(db, actor, relationship_id):
     return rows[0]
 
 
+@router.get("/relationships/{id}/audit")
+def audit(id: UUID, cursor: UUID | None = None, limit: int = Query(25, ge=1, le=100),
+          actor=Depends(representative), db=Depends(connection)):
+    authorized_relationship(db, actor, id)
+    params = [id]
+    after = ""
+    if cursor:
+        anchor = db.execute("SELECT created_at FROM audit_events WHERE relationship_id=%s AND event_id=%s",
+                            (id, cursor)).fetchone()
+        if not anchor:
+            raise HTTPException(422)
+        after = " AND (created_at,event_id)<(%s,%s)"
+        params.extend([anchor["created_at"], cursor])
+    rows = db.execute("""SELECT event_id AS id,actor_id,organization_id,action,entity_ref,created_at
+        FROM audit_events WHERE relationship_id=%s""" + after +
+        " ORDER BY created_at DESC,event_id DESC LIMIT %s", [*params, limit+1]).fetchall()
+    return {"items": rows[:limit], "next_cursor": str(rows[limit-1]["id"]) if len(rows)>limit else None}
+
+
 def version_row(db, relationship_id, version_id):
     row = db.execute("""SELECT id,relationship_id,version_no,canonical_details,
         reviewed_details,fingerprint,created_by,created_at,revoked FROM instruction_versions

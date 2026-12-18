@@ -1,4 +1,14 @@
 @import "tailwindcss";
+.signup-role{margin:22px 0;border-top:1px solid #cedbc5;padding-top:12px}
+.signup-role legend{font:26px Georgia,serif;padding-right:14px}
+.signup-show{display:flex;align-items:center;gap:10px}
+.signup-show input{margin:0}
+button.signup-link{display:block;background:none;color:#245c45;text-decoration:underline;padding:10px 0}
+.shared-session{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:15px;letter-spacing:normal}
+.shared-session a{text-decoration:underline;text-underline-offset:4px}
+.password-entry{position:relative;margin:6px 0 16px}
+.password-entry input{margin:0;padding-right:76px}
+.password-entry button{position:absolute;top:1px;right:1px;bottom:1px;margin:0;padding:0 14px;background:transparent;color:#245c45;border-radius:9px}
 body{color:#183b32;background:radial-gradient(ellipse at 90% 15%,#d8edab,transparent 50%),#f5f3e8;min-height:100vh;font-family:system-ui,sans-serif}
 main{width:min(90%,1140px);margin:auto;padding:4vh 0 10vh}
 header{font-weight:900;letter-spacing:.1em;font-size:22px;margin-bottom:12vh}
