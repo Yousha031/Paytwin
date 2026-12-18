@@ -1,0 +1,11 @@
+{
+  "name": "paytwin-local-review",
+  "private": true,
+  "optionalDependencies": {
+    "@embedded-postgres/windows-x64": "19.0.0-beta.20",
+    "@embedded-postgres/linux-x64": "19.0.0-beta.20",
+    "@embedded-postgres/linux-arm64": "19.0.0-beta.20",
+    "@embedded-postgres/darwin-x64": "19.0.0-beta.20",
+    "@embedded-postgres/darwin-arm64": "19.0.0-beta.20"
+  }
+}

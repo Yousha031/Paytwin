@@ -11,6 +11,17 @@ from test_instructions import DETAILS
 ROOT = "/relationships/"+str(demo_id(1))
 
 
+def test_audit_scope_and_cursor(flow):
+    first = flow(path=ROOT+"/audit?limit=1")
+    contract_check("AuditEventPage",first)
+    second = flow("EXPORTER",ROOT+"/audit?cursor="+first["next_cursor"])
+    assert {row["action"] for row in first["items"]+second["items"]} == {
+        "INITIAL_AUTHORIZATION", "INITIAL_ACCEPTANCE"}
+    assert second["next_cursor"] is None
+    flow(path=ROOT+"/audit?cursor="+str(uuid4()),status=422)
+    flow(path="/relationships/"+str(uuid4())+"/audit",status=404)
+
+
 @pytest.fixture
 def flow(registry_db,signed,monkeypatch):
     db = registry_db

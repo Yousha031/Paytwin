@@ -1,4 +1,10 @@
-# PAYTWIN backend preparation
+# PAYTWIN backend
+
+Start with the [local integration guide](../docs/build-phase/integration/local-review.md).
+Run `uv run --project backend --frozen backend/local.py review` from the repository
+root for a temporary workspace, or use `start` with the configured shared project.
+The launcher starts both FastAPI and Vite. The standalone commands below are for
+backend development.
 
 ## Module 7
 

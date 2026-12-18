@@ -1,13 +1,13 @@
 import {useRef, useState, type CSSProperties, type PointerEvent} from 'react'
 
-export default function AgreementBridge({state = 'pending', version = 'V02'}: {state?: 'pending' | 'agreed' | 'revalidation'; version?:string}) {
+export default function AgreementBridge({state = 'pending', version = 'V02',reference='PAY-001'}: {state?: 'pending' | 'agreed' | 'revalidation'; version?:string; reference?:string}) {
   const stage = useRef<HTMLDivElement>(null)
   const [angle,setAngle] = useState(0)
   const [paused,setPaused] = useState(false)
   const label = {
     pending:'Instruction review pending. Both companies must review the proposed version.',
     agreed:version + ' agreed by exporter and buyer.',
-    revalidation:'V01 superseded. Review the current V02 instruction.',
+    revalidation:'Review the current '+version+' instruction before proceeding.',
   }[state]
   function move(event:PointerEvent<HTMLDivElement>) {
     if (event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -27,7 +27,7 @@ export default function AgreementBridge({state = 'pending', version = 'V02'}: {s
         <div className="connection-track"><i/><i/><i/></div>
         <div className="party-tower exporter-tower"><span className="tower-symbol">↗</span><b>Exporter</b><small>Instruction owner</small></div>
         <div className="version-stack"><div className="version-layer"/><div className="version-layer"/>
-          <div className="version-face"><small>PAY-001</small><strong>{version}</strong><span>{state === 'agreed' ? 'AGREED' : state === 'revalidation' ? 'REVIEW' : 'PENDING'}</span></div>
+          <div className="version-face"><small>{reference}</small><strong>{version}</strong><span>{state === 'agreed' ? 'AGREED' : state === 'revalidation' ? 'REVIEW' : 'PENDING'}</span></div>
         </div>
         <div className="party-tower buyer-tower"><span className="tower-symbol">↙</span><b>Buyer</b><small>Payment reviewer</small></div>
       </div>

@@ -43,7 +43,11 @@ def test_outage_and_read_isolation(flow,registry_db,signed):
     assert flow("BUYER","/notifications")["unread_count"]==1
     first=flow("EXPORTER","/notifications?limit=1")
     assert first["next_cursor"]
-    assert flow("EXPORTER","/notifications?cursor="+first["next_cursor"])["items"][0]["read_at"]
+    second=flow("EXPORTER","/notifications?cursor="+first["next_cursor"])
+    # Both events can share transaction time. UUID breaks ties, not insertion order.
+    pages=first["items"]+second["items"]
+    assert len({n["id"] for n in pages})==2
+    assert [n["id"] for n in pages if n["read_at"]]==[inbox["items"][0]["id"]]
     assert process(db,None,lambda config,job:"accepted")
     assert flow(path=path)["notification_summary"]["provider_accepted"]==1
     assert claim(db) and not claim(db)

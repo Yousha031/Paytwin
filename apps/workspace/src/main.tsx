@@ -9,6 +9,7 @@ import '@fontsource/dm-sans/latin-600.css'
 import './style.css'
 
 const env = import.meta.env
+const localReview = import.meta.env.DEV && env.VITE_SUPABASE_URL === 'http://127.0.0.1:8017'
 const client = env.VITE_SUPABASE_URL && env.VITE_SUPABASE_PUBLISHABLE_KEY
   ? createClient(env.VITE_SUPABASE_URL,env.VITE_SUPABASE_PUBLISHABLE_KEY,
       {auth:{persistSession:false,detectSessionInUrl:false}})
@@ -17,6 +18,9 @@ const api = env.VITE_API_BASE_URL?.replace(/\/+$/,'')
 const ready = client && api && /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$))/.test(api)
 const DemoWorkspace = import.meta.env.DEV ? lazy(() => import('./demo/Workspace')) : null
 const HeadingEntrance = lazy(() => import('./visual/HeadingEntrance'))
+const LiveWorkspace = lazy(() => import('./LiveWorkspace'))
+const liveRequest = ready && client && api ? createApiClient(api, async () =>
+  (await client.auth.getSession()).data.session?.access_token ?? null) : null
 
 function Login({onIdentity}: {onIdentity:(value:Identity|null)=>void}){
   const [status,setStatus]=useState('')
@@ -135,8 +139,12 @@ function App(){
     return <Suspense fallback={<main><p role="status">Loading demo…</p></main>}><DemoWorkspace/></Suspense>
   }
   const workspace = route.startsWith('#/app')
-  return <main><header>◈ PAYTWIN</header>
-    <div className="grid items-center gap-12 lg:grid-cols-2">
+  return <main><header>◈ PAYTWIN {localReview && <small>· LOCAL REVIEW · FICTIONAL DATA</small>}</header>
+    {workspace && identity && liveRequest && <Suspense fallback={<p>Loading workspace…</p>}>
+      <LiveWorkspace key={identity.id} identity={identity} request={liveRequest}
+        expire={() => {updateIdentity(null); void client?.auth.signOut({scope:'local'}); location.hash='#/login'}}/>
+    </Suspense>}
+    <div hidden={workspace && !!identity} className="grid items-center gap-12 lg:grid-cols-2">
       <article><small>EXPORTER & BUYER WORKSPACE</small>
         <h1><Suspense fallback="Which version did both sides agree to?"><HeadingEntrance text="Which version did both sides agree to?"/></Suspense></h1>
         <p>A new email can change bank details while an invoice still points to the old version. Compare the change and check which transactions need another review.</p>
@@ -144,9 +152,9 @@ function App(){
         {DemoWorkspace && <a className="cta" href="#/app" onClick={() => {if (!identity) setSessionRequired(false)}}>Explore frontend demo</a>}
       </article>
       <div hidden={route !== '#/login'}><Login onIdentity={updateIdentity}/></div>
-      {workspace ? <section><h2>{identity ? identity.display_name : 'Sign in to continue'}</h2>
-        <p>{identity ? 'Workspace data is unavailable until the relationship API is connected. Retry after the integration is configured.' : 'Your session is required to access company records.'}</p>
-        <a className="cta" href="#/login">{identity ? 'Manage session' : 'Sign in'}</a>
+      {workspace ? <section><h2>Sign in to continue</h2>
+        <p>Your session is required to access company records.</p>
+        <a className="cta" href="#/login">Sign in</a>
       </section> : route!=='#/login' && <section className="example">
         <small>EXAMPLE AGREEMENT · PAY-001</small>
         <AgreementBridge/>
