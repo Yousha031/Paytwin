@@ -171,6 +171,8 @@ def serve(review, mail, verify=False):
         else:
             from app.main import app
             web=preflight(mail=mail)
+            web["VITE_LOCAL_SERVICES"]="shared"
+            web["VITE_MAIL_WORKER"]="on" if mail else "off"
         server=uvicorn.Server(uvicorn.Config(app,host="127.0.0.1",port=port,access_log=False))
         thread=Thread(target=server.run,daemon=True)
         thread.start()

@@ -9,6 +9,8 @@ import '@fontsource/dm-sans/latin-600.css'
 import './style.css'
 
 const env = import.meta.env
+const shared = import.meta.env.DEV && env.VITE_LOCAL_SERVICES === 'shared'
+if (shared && !location.hash) history.replaceState(null,'','#/login')
 const localReview = import.meta.env.DEV && env.VITE_SUPABASE_URL === 'http://127.0.0.1:8017'
 const client = env.VITE_SUPABASE_URL && env.VITE_SUPABASE_PUBLISHABLE_KEY
   ? createClient(env.VITE_SUPABASE_URL,env.VITE_SUPABASE_PUBLISHABLE_KEY,
@@ -16,7 +18,7 @@ const client = env.VITE_SUPABASE_URL && env.VITE_SUPABASE_PUBLISHABLE_KEY
   : null
 const api = env.VITE_API_BASE_URL?.replace(/\/+$/,'')
 const ready = client && api && /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$))/.test(api)
-const DemoWorkspace = import.meta.env.DEV ? lazy(() => import('./demo/Workspace')) : null
+const DemoWorkspace = import.meta.env.DEV && !shared ? lazy(() => import('./demo/Workspace')) : null
 const HeadingEntrance = lazy(() => import('./visual/HeadingEntrance'))
 const LiveWorkspace = lazy(() => import('./LiveWorkspace'))
 const liveRequest = ready && client && api ? createApiClient(api, async () =>
@@ -25,6 +27,7 @@ const liveRequest = ready && client && api ? createApiClient(api, async () =>
 function Login({onIdentity}: {onIdentity:(value:Identity|null)=>void}){
   const [status,setStatus]=useState('')
   const [busy,setBusy]=useState(false)
+  const [visible,setVisible]=useState(false)
   const lock=useRef(false)
   const [access,setAccess]=useState<'signed-out' | 'verified' | 'denied'>('signed-out')
   const [identity,setIdentity]=useState<Identity | null>(null)
@@ -73,6 +76,7 @@ function Login({onIdentity}: {onIdentity:(value:Identity|null)=>void}){
     const form=event.currentTarget
     const fields=new FormData(form)
     form.reset()
+    setVisible(false)
     const revision = sessionRevision.current
     let message='Sign-in failed. Check your details and try again.'
     try{
@@ -112,10 +116,15 @@ function Login({onIdentity}: {onIdentity:(value:Identity|null)=>void}){
     access === 'denied' ? <><p role="alert">{status}</p>
       <button onClick={() => {setAccess('signed-out'); setStatus('')}}>Use a different account</button></> :
     <form onSubmit={submit}>
-      <p>Use your assigned exporter or buyer test account.</p>
+      <p>{shared ? 'Use your exporter or buyer email and the PayTwin password you created. Your Gmail password is separate.' : 'Use your assigned exporter or buyer test account.'}</p>
       {!ready && <p role="status">Sign-in paused until the workspace API and Supabase settings are configured.</p>}
       <label>Email<input type="email" name="email" autoComplete="username" required/></label>
-      <label>Password<input type="password" name="password" autoComplete="current-password" required/></label>
+      <label htmlFor="login-password">Password</label>
+      <div className="password-entry">
+        <input id="login-password" type={visible?'text':'password'} name="password" autoComplete="current-password" required/>
+        <button type="button" aria-controls="login-password" aria-label={visible?'Hide password':'Show password'}
+          onClick={()=>setVisible(!visible)}>{visible?'Hide':'Show'}</button>
+      </div>
       <p role="alert">{status}</p>
       <button disabled={!ready||busy}>{busy?'Signing in…':'Sign in'}</button>
     </form>}
@@ -139,7 +148,10 @@ function App(){
     return <Suspense fallback={<main><p role="status">Loading demo…</p></main>}><DemoWorkspace/></Suspense>
   }
   const workspace = route.startsWith('#/app')
-  return <main><header>◈ PAYTWIN {localReview && <small>· LOCAL REVIEW · FICTIONAL DATA</small>}</header>
+  return <main><header>◈ PAYTWIN {localReview && <small>· LOCAL REVIEW · FICTIONAL DATA</small>}
+    {shared && <div className="shared-session"><small>Shared Supabase · Local mail worker {env.VITE_MAIL_WORKER==='on'?'on':'off'}</small>
+      <a href="#/login" target="_blank" rel="noopener noreferrer">Sign in as the other company ↗</a></div>}
+    </header>
     {workspace && identity && liveRequest && <Suspense fallback={<p>Loading workspace…</p>}>
       <LiveWorkspace key={identity.id} identity={identity} request={liveRequest}
         expire={() => {updateIdentity(null); void client?.auth.signOut({scope:'local'}); location.hash='#/login'}}/>

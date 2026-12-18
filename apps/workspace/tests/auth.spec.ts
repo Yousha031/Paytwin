@@ -15,6 +15,10 @@ for (const status of [200,401,403]) {
     await page.goto('/#/login')
     await page.getByLabel('Email',{exact:true}).fill('exporter@example.test')
     await page.getByLabel('Password',{exact:true}).fill('fictional-password')
+    await page.getByRole('button',{name:'Show password'}).click()
+    await expect(page.getByLabel('Password',{exact:true})).toHaveAttribute('type','text')
+    await page.getByRole('button',{name:'Hide password'}).click()
+    await expect(page.getByLabel('Password',{exact:true})).toHaveAttribute('type','password')
     await page.getByRole('button',{name:'Sign in',exact:true}).click()
     if (status === 200) {
       await expect(page.getByText('Sample Company',{exact:true})).toBeVisible()
