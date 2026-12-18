@@ -1,0 +1,9 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.tmp.json
+*.tmp.txt
+*.log
+.env*
+!.env.example
