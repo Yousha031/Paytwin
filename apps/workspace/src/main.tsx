@@ -9,6 +9,7 @@ import '@fontsource/dm-sans/latin-600.css'
 import './style.css'
 
 const env = import.meta.env
+const LocalSignup = import.meta.env.DEV && env.VITE_LOCAL_SIGNUP==='on' ? lazy(()=>import('./LocalSignup')) : null
 const shared = import.meta.env.DEV && env.VITE_LOCAL_SERVICES === 'shared'
 if (shared && !location.hash) history.replaceState(null,'','#/login')
 const localReview = import.meta.env.DEV && env.VITE_SUPABASE_URL === 'http://127.0.0.1:8017'
@@ -25,6 +26,7 @@ const liveRequest = ready && client && api ? createApiClient(api, async () =>
   (await client.auth.getSession()).data.session?.access_token ?? null) : null
 
 function Login({onIdentity}: {onIdentity:(value:Identity|null)=>void}){
+  const [signup,setSignup]=useState(false)
   const [status,setStatus]=useState('')
   const [busy,setBusy]=useState(false)
   const [visible,setVisible]=useState(false)
@@ -106,6 +108,9 @@ function Login({onIdentity}: {onIdentity:(value:Identity|null)=>void}){
       setBusy(false)
     }
   }
+  if(signup && LocalSignup) return <Suspense fallback={<p>Loading registration…</p>}>
+    <LocalSignup review={localReview} back={()=>{setSignup(false);setStatus('');setVisible(false)}}/>
+  </Suspense>
   return <section><a href="#/">← Overview</a>
     <h2>{access === 'verified' ? 'Signed in' : access === 'denied' ? 'Workspace access denied' : 'Company sign-in'}</h2>
     {access === 'verified' && identity ? <>
@@ -127,6 +132,8 @@ function Login({onIdentity}: {onIdentity:(value:Identity|null)=>void}){
       </div>
       <p role="alert">{status}</p>
       <button disabled={!ready||busy}>{busy?'Signing in…':'Sign in'}</button>
+      {LocalSignup && <button type="button" className="signup-link" disabled={busy}
+        onClick={()=>setSignup(true)}>Sign up for a test workspace</button>}
     </form>}
   </section>
 }

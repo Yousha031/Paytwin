@@ -5,14 +5,15 @@ async page => {
   const exporter=page
   const steps=[]
   const errors=[]
+  const suffix=Date.now()+'@example.invalid'
   async function login(p,role){
     p.setDefaultTimeout(5500)
     p.on('pageerror',e=>errors.push(e.message))
     p.on('response',res=>{if(res.status()>=400 && res.url().includes('8017')) errors.push(res.url()+' '+res.status())})
     await p.goto('http://localhost:5174/#/login')
     await p.reload()
-    await p.getByLabel('Email',{exact:true}).fill(role+'@example.invalid')
-    await p.getByLabel('Password',{exact:true}).fill('local-review')
+    await p.getByLabel('Email',{exact:true}).fill(role+suffix)
+    await p.getByLabel('Password',{exact:true}).fill('fictional-test-'+role)
     await click(p,'Sign in')
     await p.getByRole('link',{name:'Open workspace'}).click()
     await p.getByText('CURRENT AGREEMENT',{exact:true}).waitFor()
@@ -31,6 +32,18 @@ async page => {
     await click(exporter,'Refresh')
   }
   try{
+    page.setDefaultTimeout(8500)
+    await page.goto('http://localhost:5174/#/login')
+    await page.getByText('LOCAL REVIEW',{exact:false}).waitFor()
+    await click(page,'Sign up for a test workspace')
+    for(const role of ['Exporter','Buyer']){
+      await page.getByLabel(role+' email').fill(role.toLowerCase()+suffix)
+      await page.getByLabel(role+' password').fill('fictional-test-'+role.toLowerCase())
+      await click(page,'Sign up '+role.toLowerCase())
+      await page.getByText(role+' registered.',{exact:true}).waitFor()
+    }
+    await click(page,'Link accounts and create workspace')
+    await page.getByText('Your test workspace is ready',{exact:true}).waitFor()
     await login(exporter,'exporter')
     await login(buyer,'buyer')
     await report('Bank Denied')

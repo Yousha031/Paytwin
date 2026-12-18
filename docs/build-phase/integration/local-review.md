@@ -17,6 +17,27 @@ git switch --track origin/codex/local-integration
 If the branch already exists locally, use `git switch codex/local-integration` and
 `git pull --ff-only`. Pulling main alone will not include this work until it is merged.
 
+## Sign up for a new test pair
+
+After starting either mode below, open http://localhost:5174/#/login and select
+**Sign up for a test workspace**. Use two distinct unused addresses you control
+and two PayTwin passwords of at least 12 characters. Click **Sign up exporter**
+and **Sign up buyer** separately. In shared mode, confirm both Supabase emails
+before clicking **Link accounts and create workspace**. If you leave the page,
+return and enter the same credentials, then link without repeating registration.
+Sign in with the exporter in one tab and the buyer in another.
+
+Review mode needs no email verification. Use fictional credentials only.
+Shared registration is offered only by the local owner launcher with DATABASE_URL
+and a previously seeded demo project. Supabase email verification is separate
+from Brevo transaction notices. Without custom Supabase Auth SMTP, only project
+team addresses can receive confirmation messages. Do not give the owner credentials
+to teammates. They can sign in after the owner has linked the pair.
+
+Each new pair gets separate companies, a V01 agreement and two sample invoices.
+Linking the same two accounts again keeps the existing data. The original
+demo reset and seed commands are intentionally restricted to single-pair databases.
+
 ## Option A — Test without keys
 
 ```powershell

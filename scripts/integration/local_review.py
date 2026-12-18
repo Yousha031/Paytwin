@@ -1,5 +1,8 @@
 """Local auth double for the temporary review cluster only."""
 import time
+import hashlib
+import secrets
+import threading
 from types import SimpleNamespace
 
 
@@ -36,6 +39,30 @@ def build(opts):
             yield db
 
     app.dependency_overrides[auth.connection] = connection
+    from local_signup import enable
+    enable(app,lambda:psycopg.connect(**opts))
+    rows_emails = {row["email"] for row in rows}
+    passwords = {}
+    lock = threading.Lock()
+
+    def digest(password,salt):
+        return hashlib.pbkdf2_hmac("sha256",password.encode(),salt,600000)
+
+    @review.post("/auth/v1/signup")
+    def register(body:dict):
+        email=str(body.get("email","")).strip().lower()
+        password=str(body.get("password",""))
+        if "@" not in email or not 12<=len(password)<=128 or len(email)>254:
+            raise HTTPException(400)
+        with lock:
+            if email in users or email in rows_emails:
+                raise HTTPException(409)
+            salt=secrets.token_bytes(16)
+            with psycopg.connect(**opts) as db:
+                user=str(db.execute("INSERT INTO auth.users(email) VALUES (%s) RETURNING id",(email,)).fetchone()[0])
+            passwords[email]=(salt,digest(password,salt))
+            users[email]=user
+        return {"id":user}
 
     @review.get("/ready")
     def ready():
@@ -45,8 +72,15 @@ def build(opts):
 
     @review.post("/auth/v1/token")
     def sign_in(body: dict):
-        email = body.get("email")
-        if email not in users or body.get("password")!="local-review":
+        email = str(body.get("email","")).strip().lower()
+        password=str(body.get("password",""))
+        if email not in users:
+            raise HTTPException(400)
+        if email in passwords:
+            salt,expected=passwords[email]
+            if not secrets.compare_digest(digest(password,salt),expected):
+                raise HTTPException(400)
+        elif password!="local-review":
             raise HTTPException(400)
         now = int(time.time())
         claims = dict(sub=users[email], iat=now, exp=now+3600, iss=auth.issuer(),

@@ -167,10 +167,16 @@ def serve(review, mail, verify=False):
             install(TOOLS,binaries()/("initdb.exe" if os.name=="nt" else "initdb"))
             app=build(stack.enter_context(database()))
             web=frontend_env("http://127.0.0.1:8017","local-review-only",port)
+            web["VITE_LOCAL_SIGNUP"]="on"
             print("Temporary review. buyer@example.invalid and exporter@example.invalid, password local-review.")
         else:
             from app.main import app
             web=preflight(mail=mail)
+            owner=dotenv_values(BACKEND/".env",interpolate=False).get("DATABASE_URL")
+            if owner:
+                from local_signup import enable
+                enable(app,lambda:psycopg.connect(owner,sslmode="require",connect_timeout=6))
+                web["VITE_LOCAL_SIGNUP"]="on"
             web["VITE_LOCAL_SERVICES"]="shared"
             web["VITE_MAIL_WORKER"]="on" if mail else "off"
         server=uvicorn.Server(uvicorn.Config(app,host="127.0.0.1",port=port,access_log=False))
