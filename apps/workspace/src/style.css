@@ -1,5 +1,5 @@
 @import "tailwindcss";
-.signup-role{margin:22px 0;border-top:1px solid #cedbc5;padding-top:12px}
+.signup-role{display:grid;gap:12px;min-width:0;margin:22px 0;border-top:1px solid #cedbc5;padding-top:12px;overflow-wrap:anywhere}
 .signup-role legend{font:26px Georgia,serif;padding-right:14px}
 .signup-show{display:flex;align-items:center;gap:10px}
 .signup-show input{margin:0}

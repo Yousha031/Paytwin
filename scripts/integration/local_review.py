@@ -11,7 +11,7 @@ def build(opts):
     import psycopg
     from psycopg.rows import dict_row
     from cryptography.hazmat.primitives.asymmetric import ec
-    from fastapi import FastAPI, HTTPException
+    from fastapi import FastAPI, HTTPException, Depends
     from fastapi.middleware.cors import CORSMiddleware
     from pydantic import SecretStr
     from app import auth
@@ -24,7 +24,7 @@ def build(opts):
     auth.keys = lambda: SimpleNamespace(get_signing_key=lambda kid: SimpleNamespace(key=signer.public_key()))
     review = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     review.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5174"],
-                          allow_methods=["GET","POST","PATCH"], allow_headers=["*"])
+                          allow_methods=["GET","POST","PATCH","PUT"], allow_headers=["*"])
     with psycopg.connect(**opts, row_factory=dict_row) as db:
         rows = db.execute("""SELECT o.organization_type, m.user_id, u.email FROM paytwin.memberships m
             JOIN paytwin.organizations o ON o.id=m.organization_id JOIN auth.users u ON u.id=m.user_id""").fetchall()
@@ -89,6 +89,20 @@ def build(opts):
         return dict(access_token=token, refresh_token="fictional", expires_in=3600,
                     token_type="bearer", user=dict(id=users[email],email=email,
                     aud="authenticated", role="authenticated", app_metadata={},user_metadata={}))
+
+    @review.put("/auth/v1/user")
+    def password_change(body: dict, user=Depends(auth.identity)):
+        password = body.get("password")
+        if not isinstance(password,str) or not 12 <= len(password) <= 128:
+            raise HTTPException(400)
+        with lock:
+            email = next((k for k,v in users.items() if v == str(user)), None)
+            if not email:
+                raise HTTPException(403)
+            salt = secrets.token_bytes(16)
+            passwords[email] = (salt,digest(password,salt))
+        return dict(id=str(user),email=email,aud="authenticated",role="authenticated",
+                    app_metadata={},user_metadata={})
 
     @review.post("/auth/v1/logout", status_code=204)
     def logout():

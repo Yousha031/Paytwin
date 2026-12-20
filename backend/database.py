@@ -73,7 +73,7 @@ def seed(db, exporter, buyer, reset=False):
         if not reset:
             return
         # No CASCADE. Any outside references must abort the reset.
-        db.execute("""TRUNCATE organizations,memberships,relationships,instruction_versions,
+        db.execute("""TRUNCATE profiles,invitation_receipts,organizations,memberships,relationships,instruction_versions,
             change_requests,decisions,extraction_runs,transactions,attestations,
             notifications,notification_outbox,audit_events,idempotency_records""")
     insert_sample_pair(db, actors, demo_id)
