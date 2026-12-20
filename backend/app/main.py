@@ -15,6 +15,7 @@ from .notifications import router as notification_router
 from .transactions import router as transactions_router
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from .rate_limit import ip_requests
 app = FastAPI(title="PAYTWIN bootstrap", version="0.1.0", openapi_url=None, docs_url=None, redoc_url=None)
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins,
                    allow_credentials=False, allow_methods=["GET", "POST", "PATCH"],
@@ -45,7 +46,7 @@ def ready(db=Depends(connection)):
 @app.exception_handler(jwt.PyJWTError)
 def failure(request, exc):
     status = 422 if isinstance(exc, RequestValidationError) else getattr(exc, "status_code", 503)
-    code = {401:"UNAUTHENTICATED",403:"FORBIDDEN",404:"NOT_FOUND",409:"STALE_REVISION",422:"INVALID_INPUT"}.get(status,"DEPENDENCY_UNAVAILABLE")
+    code = {401:"UNAUTHENTICATED",403:"FORBIDDEN",404:"NOT_FOUND",409:"STALE_REVISION",422:"INVALID_INPUT",429:"RATE_LIMITED"}.get(status,"DEPENDENCY_UNAVAILABLE")
     if status == 409 and exc.detail in ("IDEMPOTENCY_CONFLICT","ALREADY_REVIEWED","EXPIRED","NO_CHANGE",
             "CHANGE_PENDING","REVIEW_MISMATCH","EXTRACTION_USED","VERSION_MISMATCH","AUTHORIZATION_REQUIRED",
             "RECOVERY_BLOCKED","ALREADY_CONFIRMED","CONFIRMATION_BLOCKED","PAYMENT_BLOCKED"):
@@ -58,12 +59,24 @@ def failure(request, exc):
     headers = {"Cache-Control":"no-store"}
     if status == 401:
         headers["WWW-Authenticate"] = "Bearer"
+    if status == 429:
+        headers["Retry-After"] = (exc.headers or {}).get("Retry-After","60")
     return JSONResponse({"error":{"code":code,"message":code.replace("_"," ").lower(),"field_errors":field_errors}},
                         status_code=status,headers=headers)
 
 
 @app.middleware("http")
 async def no_cache(request, call_next):
+    if request.method != "OPTIONS" and request.url.path not in ("/health", "/ready"):
+        try:
+            ip_requests.check(request.client.host if request.client else "unknown")
+        except HTTPException as exc:
+            response = failure(request, exc)
+            origin = request.headers.get("origin")
+            if origin in settings.cors_origins:
+                response.headers["Access-Control-Allow-Origin"] = origin
+                response.headers["Vary"] = "Origin"
+            return response
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-store"
     return response

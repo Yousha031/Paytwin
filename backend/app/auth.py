@@ -10,6 +10,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg.rows import dict_row
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from .rate_limit import user_requests
 
 
 class Settings(BaseSettings):
@@ -50,7 +51,9 @@ def identity(credentials: HTTPAuthorizationCredentials | None = Depends(bearer))
                             audience="authenticated", options={"require": ["exp","sub","iat","role"]})
         if claims["role"] != "authenticated" or claims.get("is_anonymous"):
             raise HTTPException(401)
-        return UUID(claims["sub"])
+        user = UUID(claims["sub"])
+        user_requests.check(str(user))
+        return user
     except jwt.exceptions.PyJWKClientConnectionError:
         raise HTTPException(503) from None
     except (jwt.PyJWTError, ValueError, TypeError, AttributeError):

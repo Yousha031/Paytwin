@@ -146,7 +146,9 @@ export default function LiveWorkspace({identity,request,expire}:Props){
     <fieldset disabled={busy}>
     {r && v && <div key={r.id}>
       <p><b>{v.canonical_details.beneficiary_name}</b> · {ver(v.version_no)} · Epoch {r.agreement_epoch} · Revision {r.revision}</p>
-      {r.review_hold && <p role="alert">Review hold · {label(r.hold_reason??'Review required')}. Payment confirmation is paused.</p>}
+      {r.review_hold && <div role="alert"><p>Review hold · {label(r.hold_reason??'Review required')}. Payment confirmation is paused.</p>
+        <p>If the change was rejected or expired, both companies must freshly confirm keeping the agreed version at this agreement epoch. Check with the other company if its confirmation is pending. After recovery, review affected transactions again and submit fresh confirmations.</p>
+      </div>}
       {tab==='Agreement' && <div className="columns">
         <section><small>CURRENT AGREEMENT</small><h2>{v.canonical_details.bank_name}</h2>
           <AgreementBridge reference="CURRENT" version={ver(v.version_no)} state={r.review_hold?'revalidation':c?'pending':'agreed'}/>
@@ -158,6 +160,7 @@ export default function LiveWorkspace({identity,request,expire}:Props){
         {c ? <section><small>{label(c.source)}</small><h2>{label(c.status)}</h2>
           <p>Proposed {ver(c.proposed_version.version_no)} · Expires {new Date(c.expires_at).toLocaleString()}</p>
           <Changes diff={c.diff}/><code>{c.proposed_version.fingerprint}</code>
+          {c.allowed_actions.length > 0 && <p>Before approving or accepting changed details, reconfirm them using a previously trusted contact number or channel. Confirm with someone authorized at the company and record the outcome in your own verification process.</p>}
           {c.decisions.map(d=><p key={d.created_at}>{label(d.decision)} · {new Date(d.created_at).toLocaleString()}</p>)}
           <p>Email · {c.notification_summary.queued} queued · {c.notification_summary.provider_accepted} accepted by provider · {c.notification_summary.failed} failed</p>
           {c.allowed_actions.map(action=><button key={action} onClick={()=>run(async()=>{
