@@ -12,7 +12,7 @@ const env = import.meta.env
 const LocalSignup = import.meta.env.DEV && env.VITE_LOCAL_SIGNUP==='on' ? lazy(()=>import('./LocalSignup')) : null
 const shared = import.meta.env.DEV && env.VITE_LOCAL_SERVICES === 'shared'
 if (shared && !location.hash) history.replaceState(null,'','#/login')
-const localReview = import.meta.env.DEV && env.VITE_SUPABASE_URL === 'http://127.0.0.1:8017'
+const localReview = import.meta.env.DEV && env.VITE_SUPABASE_PUBLISHABLE_KEY === 'local-review-only'
 const client = env.VITE_SUPABASE_URL && env.VITE_SUPABASE_PUBLISHABLE_KEY
   ? createClient(env.VITE_SUPABASE_URL,env.VITE_SUPABASE_PUBLISHABLE_KEY,
       {auth:{persistSession:false,detectSessionInUrl:false}})
@@ -21,11 +21,13 @@ const api = env.VITE_API_BASE_URL?.replace(/\/+$/,'')
 const ready = client && api && /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$))/.test(api)
 const DemoWorkspace = import.meta.env.DEV && !shared ? lazy(() => import('./demo/Workspace')) : null
 const HeadingEntrance = lazy(() => import('./visual/HeadingEntrance'))
+const Profile = lazy(()=>import('./Profile'))
 const LiveWorkspace = lazy(() => import('./LiveWorkspace'))
 const liveRequest = ready && client && api ? createApiClient(api, async () =>
   (await client.auth.getSession()).data.session?.access_token ?? null) : null
 
 function Login({onIdentity}: {onIdentity:(value:Identity|null)=>void}){
+  const [pending,setPending]=useState<{email:string;token:string}>()
   const [signup,setSignup]=useState(false)
   const [status,setStatus]=useState('')
   const [busy,setBusy]=useState(false)
@@ -98,6 +100,14 @@ function Login({onIdentity}: {onIdentity:(value:Identity|null)=>void}){
       onIdentity(profile)
       setAccess('verified')
     }catch(error){
+      if (LocalSignup && error instanceof ApiError && error.status===403 && sessionRevision.current===revision){
+        const {data}=await client.auth.getSession()
+        if(data.session){
+          setPending({email:data.session.user.email || String(fields.get('email')),token:data.session.access_token})
+          setSignup(true)
+          return
+        }
+      }
       if (error instanceof ApiError && error.status === 403) message='This account has no workspace access.'
       if (error instanceof ApiError && error.status === 401) message='Please sign in again.'
       const cleared = await endSession()
@@ -109,7 +119,9 @@ function Login({onIdentity}: {onIdentity:(value:Identity|null)=>void}){
     }
   }
   if(signup && LocalSignup) return <Suspense fallback={<p>Loading registration…</p>}>
-    <LocalSignup review={localReview} back={()=>{setSignup(false);setStatus('');setVisible(false)}}/>
+    <LocalSignup review={localReview} pending={pending} back={()=>{
+      if(pending){setPending(undefined);void signOut()}
+      setSignup(false);setStatus('');setVisible(false)}}/>
   </Suspense>
   return <section><a href="#/">← Overview</a>
     <h2>{access === 'verified' ? 'Signed in' : access === 'denied' ? 'Workspace access denied' : 'Company sign-in'}</h2>
@@ -133,7 +145,7 @@ function Login({onIdentity}: {onIdentity:(value:Identity|null)=>void}){
       <p role="alert">{status}</p>
       <button disabled={!ready||busy}>{busy?'Signing in…':'Sign in'}</button>
       {LocalSignup && <button type="button" className="signup-link" disabled={busy}
-        onClick={()=>setSignup(true)}>Sign up for a test workspace</button>}
+        onClick={()=>setSignup(true)}>Sign up or manage invitations</button>}
     </form>}
   </section>
 }
@@ -155,13 +167,17 @@ function App(){
     return <Suspense fallback={<main><p role="status">Loading demo…</p></main>}><DemoWorkspace/></Suspense>
   }
   const workspace = route.startsWith('#/app')
+  const profilePath = '#/app/profile/'+identity?.organization_type.toLowerCase()
   return <main><header>◈ PAYTWIN {localReview && <small>· LOCAL REVIEW · FICTIONAL DATA</small>}
     {shared && <div className="shared-session"><small>Shared Supabase · Local mail worker {env.VITE_MAIL_WORKER==='on'?'on':'off'}</small>
       <a href="#/login" target="_blank" rel="noopener noreferrer">Sign in as the other company ↗</a></div>}
     </header>
     {workspace && identity && liveRequest && <Suspense fallback={<p>Loading workspace…</p>}>
+      {route===profilePath && client ?
+        <Profile key={identity.id} identity={identity} auth={client.auth} request={liveRequest}
+          logout={async()=>{await client.auth.signOut({scope:'local'});updateIdentity(null);location.hash='#/login'}}/> :
       <LiveWorkspace key={identity.id} identity={identity} request={liveRequest}
-        expire={() => {updateIdentity(null); void client?.auth.signOut({scope:'local'}); location.hash='#/login'}}/>
+        expire={() => {updateIdentity(null); void client?.auth.signOut({scope:'local'}); location.hash='#/login'}}/>}
     </Suspense>}
     <div hidden={workspace && !!identity} className="grid items-center gap-12 lg:grid-cols-2">
       <article><small>EXPORTER & BUYER WORKSPACE</small>

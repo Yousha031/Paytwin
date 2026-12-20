@@ -129,7 +129,7 @@ export default function LiveWorkspace({identity,request,expire}:Props){
   const v=r?.agreed_version
   return <div className="live">
     <div className="bar"><div><small>{identity.organization_type} · COMPANY WORKSPACE</small>
-      <h2>{identity.display_name}</h2></div><a href="#/login">Manage session</a></div>
+      <h2>{identity.display_name}</h2></div><div><a className="cta" href={'#/app/profile/'+identity.organization_type.toLowerCase()}>My profile</a> <a href="#/login">Manage session</a></div></div>
     <div className="bar">
       <nav>{['Agreement','Transactions','History','Inbox','Audit'].map(t=>
         <button key={t} aria-pressed={tab===t} onClick={()=>setTab(t)} disabled={busy}>{t}{t==='Inbox'?' · '+(inbox?.unread_count??0):''}</button>)}</nav>

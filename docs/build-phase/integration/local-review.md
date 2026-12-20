@@ -17,15 +17,19 @@ git switch --track origin/codex/local-integration
 If the branch already exists locally, use `git switch codex/local-integration` and
 `git pull --ff-only`. Pulling main alone will not include this work until it is merged.
 
-## Sign up for a new test pair
+## Connect two accounts by invitation
 
-After starting either mode below, open http://localhost:5174/#/login and select
-**Sign up for a test workspace**. Use two distinct unused addresses you control
-and two PayTwin passwords of at least 12 characters. Click **Sign up exporter**
-and **Sign up buyer** separately. In shared mode, confirm both Supabase emails
-before clicking **Link accounts and create workspace**. If you leave the page,
-return and enter the same credentials, then link without repeating registration.
-Sign in with the exporter in one tab and the buyer in another.
+Each person opens http://localhost:5174/#/login in their own session, selects
+**Sign up or manage invitations**, chooses Exporter or Buyer and registers only
+their own email and password (at least 12 characters). For shared accounts,
+confirm the email and return through **Already registered? Sign in**.
+
+Either person enters the other person's email and selects **Create invitation**.
+Share the code and inviter email privately. PayTwin does not email the code.
+The recipient chooses **I have an invitation code**, enters the inviter email
+and code, and selects **Accept invitation**. Both can now sign in normally.
+Codes expire after 24 hours, and creating a replacement invalidates the old code.
+The role is finalized when the invitation is accepted.
 
 Review mode needs no email verification. Use fictional credentials only.
 Shared registration is offered only by the local owner launcher with DATABASE_URL
@@ -35,7 +39,7 @@ team addresses can receive confirmation messages. Do not give the owner credenti
 to teammates. They can sign in after the owner has linked the pair.
 
 Each new pair gets separate companies, a V01 agreement and two sample invoices.
-Linking the same two accounts again keeps the existing data. The original
+Each account can join one workspace. The original
 demo reset and seed commands are intentionally restricted to single-pair databases.
 
 ## Option A — Test without keys
@@ -49,7 +53,7 @@ and exporter@example.invalid in the other. Both use the fictional password
 `local-review`. Click **Open workspace**. **Explore frontend demo** opens the separate
 in-memory simulation. The browser login session clears on refresh.
 
-This starts an isolated PostgreSQL cluster, applies all five migrations, seeds
+This starts an isolated PostgreSQL cluster, applies all migrations, seeds
 both companies and starts the real FastAPI business routes on loopback port 8017.
 The sign-in endpoint is a local test double. Both tabs share records until the
 launcher exits. Groq, Supabase and email delivery are disabled. No hosted setup
@@ -64,7 +68,7 @@ For an automatic check that exits after verification, add `--verify` to the revi
 
 1. Confirm that the Supabase project is dedicated to this demo and you control
    both addresses or have the team's permission to create their demo accounts.
-   Confirm the five migrations are present. Do not run the unrelated root sample SQL.
+   Apply migrations through 006 with `uv run --project backend --frozen backend/database.py migrate` before using invitations or profiles. Do not run the unrelated root sample SQL.
 2. In the owner's ignored `backend/.env`, verify DEMO_EXPORTER_EMAIL and
    DEMO_BUYER_EMAIL. Set APP_ENV=demo and DEMO_ENVIRONMENT=true temporarily.
    The owner needs DATABASE_URL and SUPABASE_SERVICE_ROLE_KEY for this step.
@@ -127,6 +131,14 @@ uv run --project backend --frozen backend/local.py start --send-mail
 
 Use fictional bank details only. Real extraction transmits pasted text to Groq.
 A provider acceptance status cannot prove inbox delivery.
+
+## My profile
+
+Open My profile from the signed-in workspace. Email and role come from your session
+and membership. Partners see the company name. Profile edits never change the
+agreed beneficiary or payment details. Cancel pending codes during setup and
+archive or restore accepted invitations in My profile. Review data expires when
+the launcher stops.
 
 ## Walkthrough
 

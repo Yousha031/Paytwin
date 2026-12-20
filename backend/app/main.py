@@ -20,6 +20,8 @@ app = FastAPI(title="PAYTWIN bootstrap", version="0.1.0", openapi_url=None, docs
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins,
                    allow_credentials=False, allow_methods=["GET", "POST", "PATCH"],
                    allow_headers=["Authorization", "Content-Type", "Idempotency-Key"])
+from .profiles import router as profile_router
+app.include_router(profile_router)
 app.include_router(registry_router)
 app.include_router(review_router)
 app.include_router(changes_router)
