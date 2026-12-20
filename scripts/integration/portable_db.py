@@ -21,7 +21,7 @@ def binaries():
 
 
 @contextmanager
-def database():
+def database(seed_demo=True):
     directory = binaries()
     suffix = ".exe" if os.name == "nt" else ""
     init = directory / ("initdb" + suffix)
@@ -51,6 +51,9 @@ def database():
             opts = dict(host="127.0.0.1", port=port, user="postgres", dbname="postgres",
                         password=password, sslmode="disable", connect_timeout=5)
             with psycopg.connect(**opts) as db:
+                if not seed_demo:
+                    yield opts
+                    return
                 db.execute("""CREATE ROLE anon; CREATE ROLE authenticated; CREATE SCHEMA auth;
                     CREATE TABLE auth.users(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text,
                     email_confirmed_at timestamptz DEFAULT now(), deleted_at timestamptz);

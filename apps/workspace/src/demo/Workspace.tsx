@@ -71,6 +71,7 @@ export default function Workspace() {
         <h2>{state.phase === 'NONE' ? 'No proposed change' : 'Proposed V' + String(proposalVersion).padStart(2,'0')}</h2>
         <p>{state.phase} · Relationship revision {state.revision} · Epoch {state.epoch}</p>
         <p>{state.hold ? 'Review hold active' : 'Review hold clear'}</p>
+        {pending && <p>Before approving changed details, reconfirm them using a previously trusted contact number or channel.</p>}
         {state.source && <details><summary>Source evidence</summary><p className="whitespace-pre-wrap">{state.source}</p></details>}
         {state.proposed && <Comparison current={state.phase === 'AGREED' ? state.versions.at(-1) ?? state.details : state.details} proposed={state.proposed}/>}
         <p>Demo fingerprint — DEMO-V{proposalVersion} · Revision {state.revision}</p>
@@ -81,6 +82,7 @@ export default function Workspace() {
         {state.hold && ['REJECTED','EXPIRED'].includes(state.phase) && <>
           <h2>Keep-current recovery</h2><p>Both companies must confirm {version} at epoch {state.epoch}.</p>
           <p>{state.recovery.length} of 2 company confirmations recorded.</p>
+          <p>Exporter — {state.recovery.includes('approver') ? 'Confirmed' : 'Confirmation pending'}. Buyer — {state.recovery.includes('buyer') ? 'Confirmed' : 'Confirmation pending'}.</p>
           {state.actor !== 'requester' && !state.recovery.includes(state.actor) && <Confirm text={'Confirm keep ' + version} onConfirm={() => send({type:'recover'})}/>}
         </>}
         <a className="cta" href="#/app/review-email">Review an email</a>
